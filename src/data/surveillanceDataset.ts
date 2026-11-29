@@ -1,57 +1,15 @@
 import { ClinicUnit, OrganismId, SurveillanceRecord } from "../types/amr";
+import { AntibioticCostProfile, STEWARDSHIP_ASSUMPTIONS } from "./stewardshipConfig";
 
-export const SURVEILLANCE_STORAGE_KEY = "zonecheck_stewardship_surveillance_v1";
+export { STEWARDSHIP_ASSUMPTIONS };
+export type { AntibioticCostProfile };
 
-export const NGN_PER_USD = 1600;
+export const SURVEILLANCE_STORAGE_KEY = "zonecheck_stewardship_surveillance_v2";
+export const NGN_PER_USD = STEWARDSHIP_ASSUMPTIONS.ngnPerUsd;
+export const ANTIBIOTIC_COST_MAP: Record<string, AntibioticCostProfile> =
+  STEWARDSHIP_ASSUMPTIONS.antibioticProfiles;
 
-export interface AntibioticCostProfile {
-  courseCostUsd: number;
-  packsPerCourse: number;
-  co2KgPerWastedCourse: number;
-  awarenessTier: "Access" | "Watch";
-}
-
-export const ANTIBIOTIC_COST_MAP: Record<string, AntibioticCostProfile> = {
-  Ceftriaxone: {
-    courseCostUsd: 11.5,
-    packsPerCourse: 5, // 5 IV/IM vials per 5-day course
-    co2KgPerWastedCourse: 0.68,
-    awarenessTier: "Watch",
-  },
-  Ciprofloxacin: {
-    courseCostUsd: 2.8,
-    packsPerCourse: 1.5, // 10-14 tablet blister packs
-    co2KgPerWastedCourse: 0.31,
-    awarenessTier: "Watch",
-  },
-  "Amoxicillin-Clavulanate": {
-    courseCostUsd: 4.5,
-    packsPerCourse: 2,
-    co2KgPerWastedCourse: 0.36,
-    awarenessTier: "Access",
-  },
-  Gentamicin: {
-    courseCostUsd: 5.2,
-    packsPerCourse: 5, // 5 ampoules/vials
-    co2KgPerWastedCourse: 0.54,
-    awarenessTier: "Access",
-  },
-  Meropenem: {
-    courseCostUsd: 38.0,
-    packsPerCourse: 6, // IV vials
-    co2KgPerWastedCourse: 1.15,
-    awarenessTier: "Watch",
-  },
-};
-
-const DEFAULT_COST_PROFILE: AntibioticCostProfile = {
-  courseCostUsd: 5.5,
-  packsPerCourse: 2,
-  co2KgPerWastedCourse: 0.42,
-  awarenessTier: "Access",
-};
-
-export function normalizeAntibioticName(raw: string): string {
+export function normalizeAntibioticName(raw: string, pathogen?: OrganismId): string {
   const lower = raw.trim().toLowerCase();
   if (lower.includes("amoxicillin-clavulan")) return "Amoxicillin-Clavulanate";
   if (lower.includes("ceftriaxone")) return "Ceftriaxone";
@@ -59,16 +17,61 @@ export function normalizeAntibioticName(raw: string): string {
   if (lower.includes("gentamicin")) return "Gentamicin";
   if (lower.includes("meropenem")) return "Meropenem";
   if (lower.includes("trimethoprim")) return "Trimethoprim-Sulfamethoxazole";
-  if (lower.includes("cefoxitin")) return "Cefoxitin (MRSA screen)";
+  if (lower.includes("cefoxitin")) {
+    return pathogen === "S. aureus" ? "Cefoxitin (MRSA screen)" : "Cefoxitin";
+  }
   return raw.trim() || "Unmapped Agent";
 }
 
 export function getAntibioticCostProfile(antibiotic: string): AntibioticCostProfile {
   const canonical = normalizeAntibioticName(antibiotic);
-  return ANTIBIOTIC_COST_MAP[canonical] ?? DEFAULT_COST_PROFILE;
+  const map = STEWARDSHIP_ASSUMPTIONS.antibioticProfiles as Record<string, AntibioticCostProfile>;
+  return map[canonical] ?? STEWARDSHIP_ASSUMPTIONS.defaultAntibioticProfile;
 }
 
-// Deterministic PRNG so baseline 150-record cohort is reproducible and rich
+export interface RecordEconomics {
+  empiricalCoursesWasted: number;
+  aiResidualCoursesWasted: number;
+  coursesSaved: number;
+  empiricalSpendUsd: number;
+  aiResidualSpendUsd: number;
+  savedUsd: number;
+  packsSaved: number;
+  co2AvoidedKg: number;
+}
+
+export function computeRecordEconomics(rec: SurveillanceRecord): RecordEconomics {
+  const profile = getAntibioticCostProfile(rec.antibiotic);
+
+  let empCourse = 0;
+  let aiCourse = 0;
+
+  if (rec.classification === "R") {
+    empCourse = STEWARDSHIP_ASSUMPTIONS.empiricalWasteMultiplierPerResistant;
+    aiCourse = STEWARDSHIP_ASSUMPTIONS.aiResidualWastePerResistant;
+  } else if (rec.classification === "I") {
+    empCourse = STEWARDSHIP_ASSUMPTIONS.empiricalWasteMultiplierPerIntermediate;
+    aiCourse = STEWARDSHIP_ASSUMPTIONS.aiResidualWastePerIntermediate;
+  } else {
+    empCourse = STEWARDSHIP_ASSUMPTIONS.empiricalUnnecessaryBufferPerSusceptible;
+    aiCourse = STEWARDSHIP_ASSUMPTIONS.aiResidualWastePerSusceptible;
+  }
+
+  const coursesSaved = Math.max(0, empCourse - aiCourse);
+
+  return {
+    empiricalCoursesWasted: empCourse,
+    aiResidualCoursesWasted: aiCourse,
+    coursesSaved,
+    empiricalSpendUsd: empCourse * profile.courseCostUsd,
+    aiResidualSpendUsd: aiCourse * profile.courseCostUsd,
+    savedUsd: coursesSaved * profile.courseCostUsd,
+    packsSaved: coursesSaved * profile.packsPerCourse,
+    co2AvoidedKg: coursesSaved * profile.co2KgPerWastedCourse,
+  };
+}
+
+// Deterministic PRNG so the 150-record simulated cohort is reproducible
 function createSeededRandom(seed: number) {
   let state = seed >>> 0;
   return () => {
@@ -85,26 +88,26 @@ interface DrugDistribution {
   rZoneRange: [number, number];
 }
 
-// Realistic West African / LMIC primary & secondary hospital AMR surveillance rates
+// Illustrative West African / LMIC primary & secondary hospital AMR surveillance rates
 const SURVEILLANCE_PROFILES: Record<OrganismId, Record<string, DrugDistribution>> = {
   "E. coli": {
     "Amoxicillin-Clavulanate": {
-      rRate: 0.58,
+      rRate: 0.56,
       iRate: 0.14,
       sZoneRange: [19, 25],
       iZoneRange: [14, 17],
       rZoneRange: [6, 13],
     },
     Ciprofloxacin: {
-      rRate: 0.5,
-      iRate: 0.1,
+      rRate: 0.48,
+      iRate: 0.11,
       sZoneRange: [26, 33],
       iZoneRange: [22, 25],
       rZoneRange: [6, 20],
     },
     Ceftriaxone: {
-      rRate: 0.43,
-      iRate: 0.08,
+      rRate: 0.42,
+      iRate: 0.09,
       sZoneRange: [24, 31],
       iZoneRange: [20, 22],
       rZoneRange: [7, 18],
@@ -117,7 +120,7 @@ const SURVEILLANCE_PROFILES: Record<OrganismId, Record<string, DrugDistribution>
       rZoneRange: [6, 11],
     },
     Meropenem: {
-      rRate: 0.05,
+      rRate: 0.06,
       iRate: 0.05,
       sZoneRange: [24, 32],
       iZoneRange: [20, 22],
@@ -126,35 +129,35 @@ const SURVEILLANCE_PROFILES: Record<OrganismId, Record<string, DrugDistribution>
   },
   "K. pneumoniae": {
     "Amoxicillin-Clavulanate": {
-      rRate: 0.66,
+      rRate: 0.62,
       iRate: 0.12,
       sZoneRange: [18, 24],
       iZoneRange: [14, 17],
       rZoneRange: [6, 12],
     },
     Ceftriaxone: {
-      rRate: 0.62,
-      iRate: 0.09,
+      rRate: 0.58,
+      iRate: 0.1,
       sZoneRange: [23, 29],
       iZoneRange: [20, 22],
       rZoneRange: [6, 17],
     },
     Ciprofloxacin: {
-      rRate: 0.49,
+      rRate: 0.47,
       iRate: 0.11,
       sZoneRange: [26, 31],
       iZoneRange: [22, 25],
       rZoneRange: [6, 19],
     },
     Gentamicin: {
-      rRate: 0.42,
+      rRate: 0.4,
       iRate: 0.1,
       sZoneRange: [16, 21],
       iZoneRange: [13, 14],
       rZoneRange: [6, 11],
     },
     Meropenem: {
-      rRate: 0.12,
+      rRate: 0.11,
       iRate: 0.08,
       sZoneRange: [23, 30],
       iZoneRange: [20, 22],
@@ -163,21 +166,21 @@ const SURVEILLANCE_PROFILES: Record<OrganismId, Record<string, DrugDistribution>
   },
   "S. aureus": {
     "Amoxicillin-Clavulanate": {
-      rRate: 0.46,
+      rRate: 0.45,
       iRate: 0.11,
       sZoneRange: [20, 27],
       iZoneRange: [15, 18],
       rZoneRange: [6, 13],
     },
     Ciprofloxacin: {
-      rRate: 0.41,
-      iRate: 0.14,
+      rRate: 0.4,
+      iRate: 0.13,
       sZoneRange: [22, 29],
       iZoneRange: [16, 20],
       rZoneRange: [6, 14],
     },
     Ceftriaxone: {
-      rRate: 0.36,
+      rRate: 0.35,
       iRate: 0.11,
       sZoneRange: [22, 28],
       iZoneRange: [17, 20],
@@ -208,73 +211,95 @@ const CORE_ANTIBIOTICS = [
   "Meropenem",
 ] as const;
 
-const PATHOGENS: OrganismId[] = ["E. coli", "K. pneumoniae", "S. aureus"];
-const UNITS: ClinicUnit[] = ["Outpatient", "Maternity", "General Ward"];
+// 8 Monday-aligned calendar weeks (Oct 5, 2026 -> Nov 23, 2026)
+// 30 simulated plates * 5 antibiotics/plate = 150 simulated zone records
+const WEEK_MONDAYS_UTC = [
+  "2026-10-05",
+  "2026-10-12",
+  "2026-10-19",
+  "2026-10-26",
+  "2026-11-02",
+  "2026-11-09",
+  "2026-11-16",
+  "2026-11-23",
+] as const;
+
+// Plates assigned per week (sums to 30 plates => 150 zone records; >=15 zones in every week)
+const PLATES_PER_WEEK = [4, 4, 4, 4, 4, 4, 3, 3] as const;
+
+// Gentle week-to-week clinical fluctuation (~30%-55% resistance band, no artificial climb to 100%)
+const WEEK_RESISTANCE_WAVE = [0.02, -0.05, 0.05, -0.03, 0.06, -0.04, 0.02, -0.03] as const;
 
 function buildBaselineDataset(): SurveillanceRecord[] {
-  const rand = createSeededRandom(20250914);
+  const rand = createSeededRandom(20261128);
   const records: SurveillanceRecord[] = [];
-  // Anchor baseline records over the past 8 weeks relative to a fixed anchor date
-  // so charts look immediately dense and consistent while new live scans appear at the top.
-  const endAnchorMs = new Date("2026-11-24T16:30:00Z").getTime();
-  const totalWeeks = 8;
-  const weekMs = 7 * 24 * 60 * 60 * 1000;
+  let plateCounter = 0;
 
-  for (let i = 0; i < 150; i++) {
-    // Weighted clinic unit distribution: Outpatient (44%), General Ward (32%), Maternity (24%)
-    const unitRoll = rand();
-    const clinicUnit: ClinicUnit =
-      unitRoll < 0.44 ? "Outpatient" : unitRoll < 0.76 ? "General Ward" : "Maternity";
+  for (let weekIdx = 0; weekIdx < WEEK_MONDAYS_UTC.length; weekIdx++) {
+    const mondayMs = new Date(`${WEEK_MONDAYS_UTC[weekIdx]}T08:00:00Z`).getTime();
+    const weekPlateCount = PLATES_PER_WEEK[weekIdx];
+    const weekWave = WEEK_RESISTANCE_WAVE[weekIdx];
 
-    // Weighted pathogen distribution: E. coli (42%), S. aureus (32%), K. pneumoniae (26%)
-    const orgRoll = rand();
-    const pathogen: OrganismId =
-      orgRoll < 0.42 ? "E. coli" : orgRoll < 0.74 ? "S. aureus" : "K. pneumoniae";
+    for (let p = 0; p < weekPlateCount; p++) {
+      plateCounter += 1;
 
-    // Cycle antibiotics evenly with slight emphasis on high-volume oral/IV drugs
-    const antibiotic = CORE_ANTIBIOTICS[i % CORE_ANTIBIOTICS.length];
-    const dist = SURVEILLANCE_PROFILES[pathogen][antibiotic];
+      // Weighted clinic unit distribution: Outpatient (~44%), General Ward (~33%), Maternity (~23%)
+      const unitRoll = rand();
+      const clinicUnit: ClinicUnit =
+        unitRoll < 0.44 ? "Outpatient" : unitRoll < 0.77 ? "General Ward" : "Maternity";
 
-    // Slight temporal shift across weeks (0..7) and unit acuity (+6% R in General Ward, -4% R in Outpatient)
-    const weekIndex = Math.min(totalWeeks - 1, Math.floor((i / 150) * totalWeeks));
-    const unitDelta = clinicUnit === "General Ward" ? 0.07 : clinicUnit === "Maternity" ? 0.02 : -0.04;
-    const trendDelta = (weekIndex - 3.5) * 0.015;
-    const adjustedR = Math.max(0.03, Math.min(0.85, dist.rRate + unitDelta + trendDelta));
+      // Weighted pathogen distribution: E. coli (~43%), S. aureus (~30%), K. pneumoniae (~27%)
+      const orgRoll = rand();
+      const pathogen: OrganismId =
+        orgRoll < 0.43 ? "E. coli" : orgRoll < 0.73 ? "S. aureus" : "K. pneumoniae";
 
-    const outcomeRoll = rand();
-    let classification: "S" | "I" | "R" = "S";
-    let range = dist.sZoneRange;
-    if (outcomeRoll < adjustedR) {
-      classification = "R";
-      range = dist.rZoneRange;
-    } else if (outcomeRoll < adjustedR + dist.iRate) {
-      classification = "I";
-      range = dist.iZoneRange;
+      const platePrefix =
+        pathogen === "E. coli" ? "EC" : pathogen === "K. pneumoniae" ? "KP" : "SA";
+      const plateId = `SIM-${platePrefix}-${100 + plateCounter}`;
+
+      // Keep timestamps strictly within Mon-Fri of the assigned week (and <= Nov 24 for week 8)
+      const maxDayOffset = weekIdx === WEEK_MONDAYS_UTC.length - 1 ? 1.4 : 4.5;
+      const offsetMs = Math.floor(rand() * maxDayOffset * 24 * 60 * 60 * 1000);
+      const plateTimestamp = new Date(mondayMs + offsetMs).toISOString();
+
+      const unitDelta =
+        clinicUnit === "General Ward" ? 0.06 : clinicUnit === "Maternity" ? 0.01 : -0.04;
+
+      for (let dIdx = 0; dIdx < CORE_ANTIBIOTICS.length; dIdx++) {
+        const antibiotic = CORE_ANTIBIOTICS[dIdx];
+        const dist = SURVEILLANCE_PROFILES[pathogen][antibiotic];
+
+        const adjustedR = Math.max(0.03, Math.min(0.68, dist.rRate + unitDelta + weekWave));
+        const outcomeRoll = rand();
+
+        let classification: "S" | "I" | "R" = "S";
+        let range = dist.sZoneRange;
+        if (outcomeRoll < adjustedR) {
+          classification = "R";
+          range = dist.rZoneRange;
+        } else if (outcomeRoll < adjustedR + dist.iRate) {
+          classification = "I";
+          range = dist.iZoneRange;
+        }
+
+        const rawZone = range[0] + rand() * (range[1] - range[0]);
+        const zoneDiameterMm = Math.round(rawZone * 2) / 2;
+
+        const recordIdx = (plateCounter - 1) * CORE_ANTIBIOTICS.length + dIdx + 1;
+        records.push({
+          id: `surv-sim-${String(recordIdx).padStart(3, "0")}`,
+          plateId,
+          pathogen,
+          clinicUnit,
+          antibiotic,
+          zoneDiameterMm,
+          classification,
+          confidence: Number((0.86 + rand() * 0.13).toFixed(2)),
+          timestamp: plateTimestamp,
+          source: "baseline",
+        });
+      }
     }
-
-    const rawZone = range[0] + rand() * (range[1] - range[0]);
-    const zoneDiameterMm = Math.round(rawZone * 2) / 2;
-
-    const weekStartMs = endAnchorMs - (totalWeeks - 1 - weekIndex) * weekMs;
-    const offsetInsideWeekMs = Math.floor(rand() * (6 * 24 * 60 * 60 * 1000));
-    const timestamp = new Date(weekStartMs - offsetInsideWeekMs).toISOString();
-
-    const platePrefix =
-      pathogen === "E. coli" ? "EC" : pathogen === "K. pneumoniae" ? "KP" : "SA";
-    const plateNum = 101 + Math.floor(i / 3);
-
-    records.push({
-      id: `surv-base-${String(i + 1).padStart(3, "0")}`,
-      plateId: `${platePrefix}-${plateNum}`,
-      pathogen,
-      clinicUnit,
-      antibiotic,
-      zoneDiameterMm,
-      classification,
-      confidence: Number((0.86 + rand() * 0.13).toFixed(2)),
-      timestamp,
-      source: "baseline",
-    });
   }
 
   return records.sort((a, b) => b.timestamp.localeCompare(a.timestamp));
@@ -354,11 +379,89 @@ export function exportSurveillanceCsv(records: SurveillanceRecord[]): string {
         r.zoneDiameterMm.toFixed(1),
         r.classification,
         Math.round(r.confidence * 100) + "%",
-        r.source === "live_scan" ? "Live Scan" : "Surveillance Baseline",
+        r.source === "live_scan" ? "Live scan" : "Simulated",
       ]
         .map(escapeCsvCell)
         .join(",")
     );
   }
+
+  // Append explicit simulation notice and modeling assumptions for auditability
+  rows.push("");
+  rows.push([escapeCsvCell("ASSUMPTIONS & METHODOLOGY"), escapeCsvCell("Value / Source")].join(","));
+  rows.push(
+    [
+      escapeCsvCell("Dataset Notice"),
+      escapeCsvCell(STEWARDSHIP_ASSUMPTIONS.datasetLabel),
+    ].join(",")
+  );
+  rows.push(
+    [
+      escapeCsvCell("FX Reference Rate"),
+      escapeCsvCell(`1 USD = ${STEWARDSHIP_ASSUMPTIONS.ngnPerUsd} NGN`),
+    ].join(",")
+  );
+  rows.push(
+    [
+      escapeCsvCell("Courses Avoided per Resistant (R) Call"),
+      escapeCsvCell(`${STEWARDSHIP_ASSUMPTIONS.coursesAvoidedPerResistantCall} course`),
+    ].join(",")
+  );
+  rows.push(
+    [
+      escapeCsvCell("Courses Avoided per Intermediate (I) Call"),
+      escapeCsvCell(
+        `${STEWARDSHIP_ASSUMPTIONS.coursesAvoidedPerIntermediateCall} course (0.50 empirical waste - 0.15 AI residual)`
+      ),
+    ].join(",")
+  );
+  rows.push(
+    [
+      escapeCsvCell("Empirical Unnecessary Buffer on Susceptible (S)"),
+      escapeCsvCell(
+        `${STEWARDSHIP_ASSUMPTIONS.empiricalUnnecessaryBufferPerSusceptible} empirical vs ${STEWARDSHIP_ASSUMPTIONS.aiResidualWastePerSusceptible} AI-guided (${STEWARDSHIP_ASSUMPTIONS.coursesAvoidedPerSusceptibleCall} saved)`
+      ),
+    ].join(",")
+  );
+  rows.push(
+    [
+      escapeCsvCell("Turnaround Time Saved"),
+      escapeCsvCell(STEWARDSHIP_ASSUMPTIONS.hoursSavedFormula),
+    ].join(",")
+  );
+  rows.push(
+    [
+      escapeCsvCell("Outpatient Benchmark"),
+      escapeCsvCell(
+        `~${STEWARDSHIP_ASSUMPTIONS.outpatientBenchmarkPct}% (${STEWARDSHIP_ASSUMPTIONS.outpatientBenchmarkCitation} - ${STEWARDSHIP_ASSUMPTIONS.outpatientBenchmarkUrl})`
+      ),
+    ].join(",")
+  );
+  rows.push(
+    [
+      escapeCsvCell("CO2e Estimate Method"),
+      escapeCsvCell(STEWARDSHIP_ASSUMPTIONS.co2EstimationMethod),
+    ].join(",")
+  );
+  rows.push(
+    [
+      escapeCsvCell("Packaging Waste Method"),
+      escapeCsvCell(STEWARDSHIP_ASSUMPTIONS.packagingWasteMethod),
+    ].join(",")
+  );
+
+  for (const [drug, profile] of Object.entries(STEWARDSHIP_ASSUMPTIONS.antibioticProfiles)) {
+    rows.push(
+      [
+        escapeCsvCell(`Unit Profile: ${drug} (${profile.awarenessTier})`),
+        escapeCsvCell(
+          `$${profile.courseCostUsd.toFixed(2)} (NGN ${Math.round(
+            profile.courseCostUsd * STEWARDSHIP_ASSUMPTIONS.ngnPerUsd
+          )}) | ${profile.packagingFormat} | ${profile.co2KgPerWastedCourse} kg CO2e est.`
+        ),
+      ].join(",")
+    );
+  }
+
   return rows.join("\n");
 }

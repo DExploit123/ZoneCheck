@@ -1,0 +1,266 @@
+Record ID,Plate ID,Timestamp,Clinic Unit,Pathogen,Antibiotic,Zone Diameter (mm),Classification (S/I/R),AI Confidence,Source
+surv-live-plate-custom-1795956575501-0,EC-031,2026-11-29T12:50:01.607Z,Outpatient,E. coli,Ampicillin,6.0,R,95%,Live scan
+surv-live-plate-custom-1795956575501-1,EC-031,2026-11-29T12:50:01.607Z,Outpatient,E. coli,Cefepime,23.0,R,95%,Live scan
+surv-live-plate-custom-1795956575501-2,EC-031,2026-11-29T12:50:01.607Z,Outpatient,E. coli,Cefoxitin,22.5,S,95%,Live scan
+surv-live-plate-custom-1795956575501-3,EC-031,2026-11-29T12:50:01.607Z,Outpatient,E. coli,Meropenem,25.5,S,95%,Live scan
+surv-live-plate-custom-1795956575501-4,EC-031,2026-11-29T12:50:01.607Z,Outpatient,E. coli,Cefpodoxime,6.0,R,95%,Live scan
+surv-live-plate-custom-1795956575501-5,EC-031,2026-11-29T12:50:01.607Z,Outpatient,E. coli,Amoxicillin-Clavulanate,25.0,S,95%,Live scan
+surv-live-plate-custom-1795956575501-7,EC-031,2026-11-29T12:50:01.607Z,Outpatient,E. coli,Piperacillin-tazobactam,26.5,S,95%,Live scan
+surv-live-plate-custom-1795956575501-8,EC-031,2026-11-29T12:50:01.607Z,Outpatient,E. coli,Ceftazidime,26.0,S,95%,Live scan
+surv-live-plate-custom-1795956575501-11,EC-031,2026-11-29T12:50:01.607Z,Outpatient,E. coli,Gentamicin,24.0,S,95%,Live scan
+surv-live-plate-custom-1795956575501-13,EC-031,2026-11-29T12:50:01.607Z,Outpatient,E. coli,Ciprofloxacin,6.0,R,95%,Live scan
+surv-live-plate-custom-1795956575501-14,EC-031,2026-11-29T12:50:01.607Z,Outpatient,E. coli,Pefloxacin,6.0,R,95%,Live scan
+surv-live-plate-custom-1795956575501-15,EC-031,2026-11-29T12:50:01.607Z,Outpatient,E. coli,Trimethoprim-Sulfamethoxazole,6.0,R,95%,Live scan
+surv-live-plate-custom-1795956483960-0,EC-030,2026-11-29T12:48:13.866Z,Outpatient,E. coli,Ampicillin,6.0,R,95%,Live scan
+surv-live-plate-custom-1795956483960-1,EC-030,2026-11-29T12:48:13.866Z,Outpatient,E. coli,Cefepime,6.0,R,95%,Live scan
+surv-live-plate-custom-1795956483960-2,EC-030,2026-11-29T12:48:13.866Z,Outpatient,E. coli,Cefoxitin,6.0,R,95%,Live scan
+surv-live-plate-custom-1795956483960-3,EC-030,2026-11-29T12:48:13.866Z,Outpatient,E. coli,Meropenem,15.0,R,98%,Live scan
+surv-live-plate-custom-1795956483960-4,EC-030,2026-11-29T12:48:13.866Z,Outpatient,E. coli,Cefpodoxime,6.0,R,95%,Live scan
+surv-live-plate-custom-1795956483960-5,EC-030,2026-11-29T12:48:13.866Z,Outpatient,E. coli,Amoxicillin-Clavulanate,19.5,S,98%,Live scan
+surv-live-plate-custom-1795956483960-6,EC-030,2026-11-29T12:48:13.866Z,Outpatient,E. coli,Ceftriaxone,6.0,R,95%,Live scan
+surv-live-plate-custom-1795956483960-7,EC-030,2026-11-29T12:48:13.866Z,Outpatient,E. coli,Piperacillin-tazobactam,6.0,R,95%,Live scan
+surv-live-plate-custom-1795956483960-8,EC-030,2026-11-29T12:48:13.866Z,Outpatient,E. coli,Ceftazidime,6.0,R,95%,Live scan
+surv-live-plate-custom-1795956483960-9,EC-030,2026-11-29T12:48:13.866Z,Outpatient,E. coli,Amikacin,6.0,R,95%,Live scan
+surv-live-plate-custom-1795956483960-10,EC-030,2026-11-29T12:48:13.866Z,Outpatient,E. coli,Tobramycin,6.0,R,95%,Live scan
+surv-live-plate-custom-1795956483960-11,EC-030,2026-11-29T12:48:13.866Z,Outpatient,E. coli,Gentamicin,6.0,R,95%,Live scan
+surv-live-plate-custom-1795956483960-12,EC-030,2026-11-29T12:48:13.866Z,Outpatient,E. coli,Ertapenem,22.0,R,98%,Live scan
+surv-live-plate-custom-1795956483960-13,EC-030,2026-11-29T12:48:13.866Z,Outpatient,E. coli,Ciprofloxacin,6.0,R,95%,Live scan
+surv-live-plate-custom-1795956483960-14,EC-030,2026-11-29T12:48:13.866Z,Outpatient,E. coli,Pefloxacin,6.0,R,95%,Live scan
+surv-live-plate-custom-1795956483960-15,EC-030,2026-11-29T12:48:13.866Z,Outpatient,E. coli,Trimethoprim-Sulfamethoxazole,6.0,R,95%,Live scan
+surv-live-plate-custom-1795956413906-0,EC-029,2026-11-29T12:47:28.293Z,Outpatient,E. coli,Ampicillin,21.0,S,98%,Live scan
+surv-live-plate-custom-1795956413906-1,EC-029,2026-11-29T12:47:28.293Z,Outpatient,E. coli,Cefepime,33.0,S,96%,Live scan
+surv-live-plate-custom-1795956413906-2,EC-029,2026-11-29T12:47:28.293Z,Outpatient,E. coli,Cefoxitin,29.5,S,95%,Live scan
+surv-live-plate-custom-1795956413906-3,EC-029,2026-11-29T12:47:28.293Z,Outpatient,E. coli,Meropenem,33.5,S,95%,Live scan
+surv-live-plate-custom-1795956413906-4,EC-029,2026-11-29T12:47:28.293Z,Outpatient,E. coli,Cefpodoxime,25.5,S,98%,Live scan
+surv-live-plate-custom-1795956413906-5,EC-029,2026-11-29T12:47:28.293Z,Outpatient,E. coli,Amoxicillin-Clavulanate,22.0,S,99%,Live scan
+surv-live-plate-custom-1795956413906-7,EC-029,2026-11-29T12:47:28.293Z,Outpatient,E. coli,Piperacillin-tazobactam,27.0,S,95%,Live scan
+surv-live-plate-custom-1795956413906-8,EC-029,2026-11-29T12:47:28.293Z,Outpatient,E. coli,Ceftazidime,28.5,S,96%,Live scan
+surv-live-plate-custom-1795956413906-11,EC-029,2026-11-29T12:47:28.293Z,Outpatient,E. coli,Gentamicin,23.5,S,98%,Live scan
+surv-live-plate-custom-1795956413906-12,EC-029,2026-11-29T12:47:28.293Z,Outpatient,E. coli,Ertapenem,37.5,S,94%,Live scan
+surv-live-plate-custom-1795956413906-13,EC-029,2026-11-29T12:47:28.293Z,Outpatient,E. coli,Ciprofloxacin,37.0,S,94%,Live scan
+surv-live-plate-custom-1795956413906-14,EC-029,2026-11-29T12:47:28.293Z,Outpatient,E. coli,Pefloxacin,25.5,S,97%,Live scan
+surv-live-plate-custom-1795956413906-15,EC-029,2026-11-29T12:47:28.293Z,Outpatient,E. coli,Trimethoprim-Sulfamethoxazole,32.0,S,95%,Live scan
+surv-live-plate-custom-1795956303890-0,EC-028,2026-11-29T12:46:15.954Z,Outpatient,E. coli,Ampicillin,6.0,R,100%,Live scan
+surv-live-plate-custom-1795956303890-1,EC-028,2026-11-29T12:46:15.954Z,Outpatient,E. coli,Cefepime,26.0,I,100%,Live scan
+surv-live-plate-custom-1795956303890-2,EC-028,2026-11-29T12:46:15.954Z,Outpatient,E. coli,Cefoxitin,28.0,S,100%,Live scan
+surv-live-plate-custom-1795956303890-3,EC-028,2026-11-29T12:46:15.954Z,Outpatient,E. coli,Meropenem,28.0,S,100%,Live scan
+surv-live-plate-custom-1795956303890-4,EC-028,2026-11-29T12:46:15.954Z,Outpatient,E. coli,Cefpodoxime,24.0,S,100%,Live scan
+surv-live-plate-custom-1795956303890-5,EC-028,2026-11-29T12:46:15.954Z,Outpatient,E. coli,Amoxicillin-Clavulanate,24.0,S,100%,Live scan
+surv-live-plate-custom-1795956303890-7,EC-028,2026-11-29T12:46:15.954Z,Outpatient,E. coli,Piperacillin-tazobactam,23.0,S,100%,Live scan
+surv-live-plate-custom-1795956303890-8,EC-028,2026-11-29T12:46:15.954Z,Outpatient,E. coli,Ceftazidime,30.0,S,100%,Live scan
+surv-live-plate-custom-1795956303890-11,EC-028,2026-11-29T12:46:15.954Z,Outpatient,E. coli,Gentamicin,6.0,R,100%,Live scan
+surv-live-plate-custom-1795956303890-12,EC-028,2026-11-29T12:46:15.954Z,Outpatient,E. coli,Ertapenem,27.0,S,100%,Live scan
+surv-live-plate-custom-1795956303890-13,EC-028,2026-11-29T12:46:15.954Z,Outpatient,E. coli,Ciprofloxacin,27.0,S,100%,Live scan
+surv-live-plate-custom-1795956303890-14,EC-028,2026-11-29T12:46:15.954Z,Outpatient,E. coli,Pefloxacin,6.0,R,100%,Live scan
+surv-live-plate-custom-1795956303890-15,EC-028,2026-11-29T12:46:15.954Z,Outpatient,E. coli,Trimethoprim-Sulfamethoxazole,6.0,R,100%,Live scan
+surv-live-plate-custom-1795956253983-0,EC-027,2026-11-29T12:44:40.568Z,Outpatient,E. coli,Ampicillin,17.5,S,97%,Live scan
+surv-live-plate-custom-1795956253983-1,EC-027,2026-11-29T12:44:40.568Z,Outpatient,E. coli,Cefepime,29.0,S,98%,Live scan
+surv-live-plate-custom-1795956253983-2,EC-027,2026-11-29T12:44:40.568Z,Outpatient,E. coli,Cefoxitin,9.5,R,95%,Live scan
+surv-live-plate-custom-1795956253983-3,EC-027,2026-11-29T12:44:40.568Z,Outpatient,E. coli,Meropenem,27.5,S,98%,Live scan
+surv-live-plate-custom-1795956253983-4,EC-027,2026-11-29T12:44:40.568Z,Outpatient,E. coli,Cefpodoxime,21.0,S,98%,Live scan
+surv-live-plate-custom-1795956253983-5,EC-027,2026-11-29T12:44:40.568Z,Outpatient,E. coli,Amoxicillin-Clavulanate,11.5,R,97%,Live scan
+surv-live-plate-custom-1795956253983-6,EC-027,2026-11-29T12:44:40.568Z,Outpatient,E. coli,Ceftriaxone,26.0,S,99%,Live scan
+surv-live-plate-custom-1795956253983-7,EC-027,2026-11-29T12:44:40.568Z,Outpatient,E. coli,Piperacillin-tazobactam,20.5,S,98%,Live scan
+surv-live-plate-custom-1795956253983-8,EC-027,2026-11-29T12:44:40.568Z,Outpatient,E. coli,Ceftazidime,23.0,S,98%,Live scan
+surv-live-plate-custom-1795956253983-9,EC-027,2026-11-29T12:44:40.568Z,Outpatient,E. coli,Amikacin,19.0,S,98%,Live scan
+surv-live-plate-custom-1795956253983-10,EC-027,2026-11-29T12:44:40.568Z,Outpatient,E. coli,Tobramycin,19.0,S,98%,Live scan
+surv-live-plate-custom-1795956253983-11,EC-027,2026-11-29T12:44:40.568Z,Outpatient,E. coli,Gentamicin,19.0,S,97%,Live scan
+surv-live-plate-custom-1795956253983-12,EC-027,2026-11-29T12:44:40.568Z,Outpatient,E. coli,Ertapenem,30.0,S,96%,Live scan
+surv-live-plate-custom-1795956253983-13,EC-027,2026-11-29T12:44:40.568Z,Outpatient,E. coli,Ciprofloxacin,27.5,S,97%,Live scan
+surv-live-plate-custom-1795956253983-14,EC-027,2026-11-29T12:44:40.568Z,Outpatient,E. coli,Pefloxacin,23.0,R,98%,Live scan
+surv-live-plate-custom-1795956253983-15,EC-027,2026-11-29T12:44:40.568Z,Outpatient,E. coli,Trimethoprim-Sulfamethoxazole,23.5,S,97%,Live scan
+surv-live-plate-custom-1795956088840-0,EC-026,2026-11-29T12:43:40.654Z,Outpatient,E. coli,Ampicillin,19.0,S,96%,Live scan
+surv-live-plate-custom-1795956088840-1,EC-026,2026-11-29T12:43:40.654Z,Outpatient,E. coli,Cefepime,30.0,S,95%,Live scan
+surv-live-plate-custom-1795956088840-2,EC-026,2026-11-29T12:43:40.654Z,Outpatient,E. coli,Cefoxitin,20.5,S,95%,Live scan
+surv-live-plate-custom-1795956088840-3,EC-026,2026-11-29T12:43:40.654Z,Outpatient,E. coli,Meropenem,34.5,S,94%,Live scan
+surv-live-plate-custom-1795956088840-4,EC-026,2026-11-29T12:43:40.654Z,Outpatient,E. coli,Cefpodoxime,22.5,S,97%,Live scan
+surv-live-plate-custom-1795956088840-5,EC-026,2026-11-29T12:43:40.654Z,Outpatient,E. coli,Amoxicillin-Clavulanate,19.0,S,97%,Live scan
+surv-live-plate-custom-1795956088840-6,EC-026,2026-11-29T12:43:40.654Z,Outpatient,E. coli,Ceftriaxone,29.5,S,98%,Live scan
+surv-live-plate-custom-1795956088840-7,EC-026,2026-11-29T12:43:40.654Z,Outpatient,E. coli,Piperacillin-tazobactam,22.5,S,95%,Live scan
+surv-live-plate-custom-1795956088840-8,EC-026,2026-11-29T12:43:40.654Z,Outpatient,E. coli,Ceftazidime,24.5,S,95%,Live scan
+surv-live-plate-custom-1795956088840-11,EC-026,2026-11-29T12:43:40.654Z,Outpatient,E. coli,Gentamicin,20.5,S,97%,Live scan
+surv-live-plate-custom-1795956088840-12,EC-026,2026-11-29T12:43:40.654Z,Outpatient,E. coli,Ertapenem,35.5,S,93%,Live scan
+surv-live-plate-custom-1795956088840-13,EC-026,2026-11-29T12:43:40.654Z,Outpatient,E. coli,Ciprofloxacin,34.5,S,93%,Live scan
+surv-live-plate-custom-1795956088840-14,EC-026,2026-11-29T12:43:40.654Z,Outpatient,E. coli,Pefloxacin,25.5,S,95%,Live scan
+surv-live-plate-custom-1795956088840-15,EC-026,2026-11-29T12:43:40.654Z,Outpatient,E. coli,Trimethoprim-Sulfamethoxazole,26.0,S,96%,Live scan
+surv-live-plate-custom-1795956006384-0,EC-025,2026-11-29T12:40:33.766Z,Outpatient,E. coli,Ampicillin,6.0,R,98%,Live scan
+surv-live-plate-custom-1795956006384-1,EC-025,2026-11-29T12:40:33.766Z,Outpatient,E. coli,Cefepime,15.5,R,98%,Live scan
+surv-live-plate-custom-1795956006384-2,EC-025,2026-11-29T12:40:33.766Z,Outpatient,E. coli,Cefoxitin,21.5,S,96%,Live scan
+surv-live-plate-custom-1795956006384-3,EC-025,2026-11-29T12:40:33.766Z,Outpatient,E. coli,Meropenem,28.5,S,95%,Live scan
+surv-live-plate-custom-1795956006384-4,EC-025,2026-11-29T12:40:33.766Z,Outpatient,E. coli,Cefpodoxime,6.0,R,98%,Live scan
+surv-live-plate-custom-1795956006384-5,EC-025,2026-11-29T12:40:33.766Z,Outpatient,E. coli,Amoxicillin-Clavulanate,14.0,R,97%,Live scan
+surv-live-plate-custom-1795956006384-7,EC-025,2026-11-29T12:40:33.766Z,Outpatient,E. coli,Piperacillin-tazobactam,16.0,R,98%,Live scan
+surv-live-plate-custom-1795956006384-8,EC-025,2026-11-29T12:40:33.766Z,Outpatient,E. coli,Ceftazidime,9.0,R,95%,Live scan
+surv-live-plate-custom-1795956006384-9,EC-025,2026-11-29T12:40:33.766Z,Outpatient,E. coli,Amikacin,17.0,R,98%,Live scan
+surv-live-plate-custom-1795956006384-10,EC-025,2026-11-29T12:40:33.766Z,Outpatient,E. coli,Tobramycin,6.0,R,98%,Live scan
+surv-live-plate-custom-1795956006384-11,EC-025,2026-11-29T12:40:33.766Z,Outpatient,E. coli,Gentamicin,6.0,R,98%,Live scan
+surv-live-plate-custom-1795956006384-12,EC-025,2026-11-29T12:40:33.766Z,Outpatient,E. coli,Ertapenem,28.5,S,96%,Live scan
+surv-live-plate-custom-1795956006384-13,EC-025,2026-11-29T12:40:33.766Z,Outpatient,E. coli,Ciprofloxacin,6.0,R,98%,Live scan
+surv-live-plate-custom-1795956006384-14,EC-025,2026-11-29T12:40:33.766Z,Outpatient,E. coli,Pefloxacin,6.0,R,98%,Live scan
+surv-live-plate-custom-1795956006384-15,EC-025,2026-11-29T12:40:33.766Z,Outpatient,E. coli,Trimethoprim-Sulfamethoxazole,6.0,R,98%,Live scan
+surv-sim-141,SIM-SA-129,2026-11-24T13:44:08.717Z,Maternity,S. aureus,Ceftriaxone,26.0,S,87%,Simulated
+surv-sim-142,SIM-SA-129,2026-11-24T13:44:08.717Z,Maternity,S. aureus,Ciprofloxacin,26.0,S,92%,Simulated
+surv-sim-143,SIM-SA-129,2026-11-24T13:44:08.717Z,Maternity,S. aureus,Amoxicillin-Clavulanate,23.0,S,92%,Simulated
+surv-sim-144,SIM-SA-129,2026-11-24T13:44:08.717Z,Maternity,S. aureus,Gentamicin,16.5,S,93%,Simulated
+surv-sim-145,SIM-SA-129,2026-11-24T13:44:08.717Z,Maternity,S. aureus,Meropenem,30.0,S,94%,Simulated
+surv-sim-136,SIM-EC-128,2026-11-23T23:27:19.118Z,Outpatient,E. coli,Ceftriaxone,29.0,S,96%,Simulated
+surv-sim-137,SIM-EC-128,2026-11-23T23:27:19.118Z,Outpatient,E. coli,Ciprofloxacin,24.5,I,87%,Simulated
+surv-sim-138,SIM-EC-128,2026-11-23T23:27:19.118Z,Outpatient,E. coli,Amoxicillin-Clavulanate,8.0,R,87%,Simulated
+surv-sim-139,SIM-EC-128,2026-11-23T23:27:19.118Z,Outpatient,E. coli,Gentamicin,16.5,S,87%,Simulated
+surv-sim-140,SIM-EC-128,2026-11-23T23:27:19.118Z,Outpatient,E. coli,Meropenem,25.0,S,99%,Simulated
+surv-sim-146,SIM-EC-130,2026-11-23T21:30:16.598Z,Outpatient,E. coli,Ceftriaxone,15.0,R,93%,Simulated
+surv-sim-147,SIM-EC-130,2026-11-23T21:30:16.598Z,Outpatient,E. coli,Ciprofloxacin,31.0,S,94%,Simulated
+surv-sim-148,SIM-EC-130,2026-11-23T21:30:16.598Z,Outpatient,E. coli,Amoxicillin-Clavulanate,11.5,R,88%,Simulated
+surv-sim-149,SIM-EC-130,2026-11-23T21:30:16.598Z,Outpatient,E. coli,Gentamicin,20.0,S,98%,Simulated
+surv-sim-150,SIM-EC-130,2026-11-23T21:30:16.598Z,Outpatient,E. coli,Meropenem,30.0,S,93%,Simulated
+surv-sim-126,SIM-SA-126,2026-11-18T11:24:33.431Z,General Ward,S. aureus,Ceftriaxone,24.5,S,88%,Simulated
+surv-sim-127,SIM-SA-126,2026-11-18T11:24:33.431Z,General Ward,S. aureus,Ciprofloxacin,13.5,R,90%,Simulated
+surv-sim-128,SIM-SA-126,2026-11-18T11:24:33.431Z,General Ward,S. aureus,Amoxicillin-Clavulanate,15.5,I,90%,Simulated
+surv-sim-129,SIM-SA-126,2026-11-18T11:24:33.431Z,General Ward,S. aureus,Gentamicin,17.0,S,95%,Simulated
+surv-sim-130,SIM-SA-126,2026-11-18T11:24:33.431Z,General Ward,S. aureus,Meropenem,30.5,S,90%,Simulated
+surv-sim-131,SIM-KP-127,2026-11-17T17:13:13.165Z,General Ward,K. pneumoniae,Ceftriaxone,25.0,S,93%,Simulated
+surv-sim-132,SIM-KP-127,2026-11-17T17:13:13.165Z,General Ward,K. pneumoniae,Ciprofloxacin,29.0,S,88%,Simulated
+surv-sim-133,SIM-KP-127,2026-11-17T17:13:13.165Z,General Ward,K. pneumoniae,Amoxicillin-Clavulanate,22.0,S,86%,Simulated
+surv-sim-134,SIM-KP-127,2026-11-17T17:13:13.165Z,General Ward,K. pneumoniae,Gentamicin,10.5,R,95%,Simulated
+surv-sim-135,SIM-KP-127,2026-11-17T17:13:13.165Z,General Ward,K. pneumoniae,Meropenem,17.5,R,96%,Simulated
+surv-sim-121,SIM-SA-125,2026-11-17T12:30:06.277Z,Outpatient,S. aureus,Ceftriaxone,24.5,S,88%,Simulated
+surv-sim-122,SIM-SA-125,2026-11-17T12:30:06.277Z,Outpatient,S. aureus,Ciprofloxacin,23.5,S,96%,Simulated
+surv-sim-123,SIM-SA-125,2026-11-17T12:30:06.277Z,Outpatient,S. aureus,Amoxicillin-Clavulanate,21.0,S,93%,Simulated
+surv-sim-124,SIM-SA-125,2026-11-17T12:30:06.277Z,Outpatient,S. aureus,Gentamicin,17.5,S,99%,Simulated
+surv-sim-125,SIM-SA-125,2026-11-17T12:30:06.277Z,Outpatient,S. aureus,Meropenem,26.5,S,95%,Simulated
+surv-sim-101,SIM-KP-121,2026-11-13T12:34:59.299Z,Outpatient,K. pneumoniae,Ceftriaxone,21.5,I,99%,Simulated
+surv-sim-102,SIM-KP-121,2026-11-13T12:34:59.299Z,Outpatient,K. pneumoniae,Ciprofloxacin,7.0,R,90%,Simulated
+surv-sim-103,SIM-KP-121,2026-11-13T12:34:59.299Z,Outpatient,K. pneumoniae,Amoxicillin-Clavulanate,11.5,R,98%,Simulated
+surv-sim-104,SIM-KP-121,2026-11-13T12:34:59.299Z,Outpatient,K. pneumoniae,Gentamicin,17.0,S,96%,Simulated
+surv-sim-105,SIM-KP-121,2026-11-13T12:34:59.299Z,Outpatient,K. pneumoniae,Meropenem,24.0,S,96%,Simulated
+surv-sim-116,SIM-EC-124,2026-11-12T23:36:19.468Z,Maternity,E. coli,Ceftriaxone,13.5,R,94%,Simulated
+surv-sim-117,SIM-EC-124,2026-11-12T23:36:19.468Z,Maternity,E. coli,Ciprofloxacin,10.5,R,87%,Simulated
+surv-sim-118,SIM-EC-124,2026-11-12T23:36:19.468Z,Maternity,E. coli,Amoxicillin-Clavulanate,14.5,I,87%,Simulated
+surv-sim-119,SIM-EC-124,2026-11-12T23:36:19.468Z,Maternity,E. coli,Gentamicin,20.0,S,97%,Simulated
+surv-sim-120,SIM-EC-124,2026-11-12T23:36:19.468Z,Maternity,E. coli,Meropenem,24.0,S,87%,Simulated
+surv-sim-111,SIM-KP-123,2026-11-11T14:19:54.405Z,Outpatient,K. pneumoniae,Ceftriaxone,13.0,R,92%,Simulated
+surv-sim-112,SIM-KP-123,2026-11-11T14:19:54.405Z,Outpatient,K. pneumoniae,Ciprofloxacin,18.5,R,92%,Simulated
+surv-sim-113,SIM-KP-123,2026-11-11T14:19:54.405Z,Outpatient,K. pneumoniae,Amoxicillin-Clavulanate,10.5,R,90%,Simulated
+surv-sim-114,SIM-KP-123,2026-11-11T14:19:54.405Z,Outpatient,K. pneumoniae,Gentamicin,19.0,S,89%,Simulated
+surv-sim-115,SIM-KP-123,2026-11-11T14:19:54.405Z,Outpatient,K. pneumoniae,Meropenem,20.5,I,88%,Simulated
+surv-sim-106,SIM-SA-122,2026-11-10T19:13:01.382Z,General Ward,S. aureus,Ceftriaxone,28.0,S,93%,Simulated
+surv-sim-107,SIM-SA-122,2026-11-10T19:13:01.382Z,General Ward,S. aureus,Ciprofloxacin,7.5,R,88%,Simulated
+surv-sim-108,SIM-SA-122,2026-11-10T19:13:01.382Z,General Ward,S. aureus,Amoxicillin-Clavulanate,21.0,S,90%,Simulated
+surv-sim-109,SIM-SA-122,2026-11-10T19:13:01.382Z,General Ward,S. aureus,Gentamicin,17.5,S,96%,Simulated
+surv-sim-110,SIM-SA-122,2026-11-10T19:13:01.382Z,General Ward,S. aureus,Meropenem,24.5,S,96%,Simulated
+surv-sim-081,SIM-SA-117,2026-11-06T19:43:28.851Z,Outpatient,S. aureus,Ceftriaxone,27.5,S,99%,Simulated
+surv-sim-082,SIM-SA-117,2026-11-06T19:43:28.851Z,Outpatient,S. aureus,Ciprofloxacin,24.0,S,98%,Simulated
+surv-sim-083,SIM-SA-117,2026-11-06T19:43:28.851Z,Outpatient,S. aureus,Amoxicillin-Clavulanate,6.5,R,93%,Simulated
+surv-sim-084,SIM-SA-117,2026-11-06T19:43:28.851Z,Outpatient,S. aureus,Gentamicin,13.5,I,90%,Simulated
+surv-sim-085,SIM-SA-117,2026-11-06T19:43:28.851Z,Outpatient,S. aureus,Meropenem,31.0,S,89%,Simulated
+surv-sim-086,SIM-KP-118,2026-11-06T16:25:39.455Z,General Ward,K. pneumoniae,Ceftriaxone,23.0,S,93%,Simulated
+surv-sim-087,SIM-KP-118,2026-11-06T16:25:39.455Z,General Ward,K. pneumoniae,Ciprofloxacin,24.5,I,98%,Simulated
+surv-sim-088,SIM-KP-118,2026-11-06T16:25:39.455Z,General Ward,K. pneumoniae,Amoxicillin-Clavulanate,11.0,R,97%,Simulated
+surv-sim-089,SIM-KP-118,2026-11-06T16:25:39.455Z,General Ward,K. pneumoniae,Gentamicin,10.0,R,87%,Simulated
+surv-sim-090,SIM-KP-118,2026-11-06T16:25:39.455Z,General Ward,K. pneumoniae,Meropenem,16.0,R,94%,Simulated
+surv-sim-091,SIM-KP-119,2026-11-06T10:31:04.730Z,Maternity,K. pneumoniae,Ceftriaxone,26.5,S,89%,Simulated
+surv-sim-092,SIM-KP-119,2026-11-06T10:31:04.730Z,Maternity,K. pneumoniae,Ciprofloxacin,27.0,S,92%,Simulated
+surv-sim-093,SIM-KP-119,2026-11-06T10:31:04.730Z,Maternity,K. pneumoniae,Amoxicillin-Clavulanate,15.0,I,92%,Simulated
+surv-sim-094,SIM-KP-119,2026-11-06T10:31:04.730Z,Maternity,K. pneumoniae,Gentamicin,6.0,R,89%,Simulated
+surv-sim-095,SIM-KP-119,2026-11-06T10:31:04.730Z,Maternity,K. pneumoniae,Meropenem,21.5,I,95%,Simulated
+surv-sim-096,SIM-KP-120,2026-11-04T06:18:15.016Z,Outpatient,K. pneumoniae,Ceftriaxone,16.5,R,88%,Simulated
+surv-sim-097,SIM-KP-120,2026-11-04T06:18:15.016Z,Outpatient,K. pneumoniae,Ciprofloxacin,17.5,R,87%,Simulated
+surv-sim-098,SIM-KP-120,2026-11-04T06:18:15.016Z,Outpatient,K. pneumoniae,Amoxicillin-Clavulanate,17.0,I,91%,Simulated
+surv-sim-099,SIM-KP-120,2026-11-04T06:18:15.016Z,Outpatient,K. pneumoniae,Gentamicin,13.5,I,90%,Simulated
+surv-sim-100,SIM-KP-120,2026-11-04T06:18:15.016Z,Outpatient,K. pneumoniae,Meropenem,29.5,S,93%,Simulated
+surv-sim-076,SIM-KP-116,2026-10-29T11:35:02.357Z,Outpatient,K. pneumoniae,Ceftriaxone,28.0,S,86%,Simulated
+surv-sim-077,SIM-KP-116,2026-10-29T11:35:02.357Z,Outpatient,K. pneumoniae,Ciprofloxacin,27.0,S,97%,Simulated
+surv-sim-078,SIM-KP-116,2026-10-29T11:35:02.357Z,Outpatient,K. pneumoniae,Amoxicillin-Clavulanate,9.0,R,94%,Simulated
+surv-sim-079,SIM-KP-116,2026-10-29T11:35:02.357Z,Outpatient,K. pneumoniae,Gentamicin,7.0,R,99%,Simulated
+surv-sim-080,SIM-KP-116,2026-10-29T11:35:02.357Z,Outpatient,K. pneumoniae,Meropenem,24.5,S,92%,Simulated
+surv-sim-071,SIM-EC-115,2026-10-28T08:22:43.751Z,Outpatient,E. coli,Ceftriaxone,27.0,S,87%,Simulated
+surv-sim-072,SIM-EC-115,2026-10-28T08:22:43.751Z,Outpatient,E. coli,Ciprofloxacin,8.0,R,93%,Simulated
+surv-sim-073,SIM-EC-115,2026-10-28T08:22:43.751Z,Outpatient,E. coli,Amoxicillin-Clavulanate,7.5,R,87%,Simulated
+surv-sim-074,SIM-EC-115,2026-10-28T08:22:43.751Z,Outpatient,E. coli,Gentamicin,20.0,S,90%,Simulated
+surv-sim-075,SIM-EC-115,2026-10-28T08:22:43.751Z,Outpatient,E. coli,Meropenem,28.5,S,88%,Simulated
+surv-sim-066,SIM-KP-114,2026-10-27T19:59:44.971Z,General Ward,K. pneumoniae,Ceftriaxone,7.5,R,91%,Simulated
+surv-sim-067,SIM-KP-114,2026-10-27T19:59:44.971Z,General Ward,K. pneumoniae,Ciprofloxacin,26.5,S,93%,Simulated
+surv-sim-068,SIM-KP-114,2026-10-27T19:59:44.971Z,General Ward,K. pneumoniae,Amoxicillin-Clavulanate,6.5,R,88%,Simulated
+surv-sim-069,SIM-KP-114,2026-10-27T19:59:44.971Z,General Ward,K. pneumoniae,Gentamicin,8.0,R,91%,Simulated
+surv-sim-070,SIM-KP-114,2026-10-27T19:59:44.971Z,General Ward,K. pneumoniae,Meropenem,28.0,S,94%,Simulated
+surv-sim-061,SIM-EC-113,2026-10-27T00:38:27.189Z,Outpatient,E. coli,Ceftriaxone,16.5,R,87%,Simulated
+surv-sim-062,SIM-EC-113,2026-10-27T00:38:27.189Z,Outpatient,E. coli,Ciprofloxacin,12.5,R,96%,Simulated
+surv-sim-063,SIM-EC-113,2026-10-27T00:38:27.189Z,Outpatient,E. coli,Amoxicillin-Clavulanate,9.0,R,93%,Simulated
+surv-sim-064,SIM-EC-113,2026-10-27T00:38:27.189Z,Outpatient,E. coli,Gentamicin,18.5,S,87%,Simulated
+surv-sim-065,SIM-EC-113,2026-10-27T00:38:27.189Z,Outpatient,E. coli,Meropenem,31.5,S,87%,Simulated
+surv-sim-051,SIM-EC-111,2026-10-23T00:00:11.526Z,Outpatient,E. coli,Ceftriaxone,11.0,R,91%,Simulated
+surv-sim-052,SIM-EC-111,2026-10-23T00:00:11.526Z,Outpatient,E. coli,Ciprofloxacin,14.5,R,93%,Simulated
+surv-sim-053,SIM-EC-111,2026-10-23T00:00:11.526Z,Outpatient,E. coli,Amoxicillin-Clavulanate,11.0,R,93%,Simulated
+surv-sim-054,SIM-EC-111,2026-10-23T00:00:11.526Z,Outpatient,E. coli,Gentamicin,17.5,S,89%,Simulated
+surv-sim-055,SIM-EC-111,2026-10-23T00:00:11.526Z,Outpatient,E. coli,Meropenem,28.0,S,91%,Simulated
+surv-sim-041,SIM-KP-109,2026-10-21T12:23:54.831Z,General Ward,K. pneumoniae,Ceftriaxone,23.5,S,94%,Simulated
+surv-sim-042,SIM-KP-109,2026-10-21T12:23:54.831Z,General Ward,K. pneumoniae,Ciprofloxacin,12.5,R,88%,Simulated
+surv-sim-043,SIM-KP-109,2026-10-21T12:23:54.831Z,General Ward,K. pneumoniae,Amoxicillin-Clavulanate,10.0,R,92%,Simulated
+surv-sim-044,SIM-KP-109,2026-10-21T12:23:54.831Z,General Ward,K. pneumoniae,Gentamicin,13.0,I,95%,Simulated
+surv-sim-045,SIM-KP-109,2026-10-21T12:23:54.831Z,General Ward,K. pneumoniae,Meropenem,28.5,S,86%,Simulated
+surv-sim-056,SIM-EC-112,2026-10-20T22:04:11.847Z,General Ward,E. coli,Ceftriaxone,27.5,S,89%,Simulated
+surv-sim-057,SIM-EC-112,2026-10-20T22:04:11.847Z,General Ward,E. coli,Ciprofloxacin,31.5,S,93%,Simulated
+surv-sim-058,SIM-EC-112,2026-10-20T22:04:11.847Z,General Ward,E. coli,Amoxicillin-Clavulanate,23.5,S,98%,Simulated
+surv-sim-059,SIM-EC-112,2026-10-20T22:04:11.847Z,General Ward,E. coli,Gentamicin,20.5,S,88%,Simulated
+surv-sim-060,SIM-EC-112,2026-10-20T22:04:11.847Z,General Ward,E. coli,Meropenem,28.0,S,95%,Simulated
+surv-sim-046,SIM-SA-110,2026-10-19T22:50:10.229Z,Outpatient,S. aureus,Ceftriaxone,13.0,R,88%,Simulated
+surv-sim-047,SIM-SA-110,2026-10-19T22:50:10.229Z,Outpatient,S. aureus,Ciprofloxacin,10.0,R,95%,Simulated
+surv-sim-048,SIM-SA-110,2026-10-19T22:50:10.229Z,Outpatient,S. aureus,Amoxicillin-Clavulanate,8.0,R,89%,Simulated
+surv-sim-049,SIM-SA-110,2026-10-19T22:50:10.229Z,Outpatient,S. aureus,Gentamicin,7.0,R,91%,Simulated
+surv-sim-050,SIM-SA-110,2026-10-19T22:50:10.229Z,Outpatient,S. aureus,Meropenem,19.0,I,97%,Simulated
+surv-sim-031,SIM-KP-107,2026-10-16T03:52:59.189Z,Maternity,K. pneumoniae,Ceftriaxone,15.5,R,96%,Simulated
+surv-sim-032,SIM-KP-107,2026-10-16T03:52:59.189Z,Maternity,K. pneumoniae,Ciprofloxacin,30.0,S,90%,Simulated
+surv-sim-033,SIM-KP-107,2026-10-16T03:52:59.189Z,Maternity,K. pneumoniae,Amoxicillin-Clavulanate,19.5,S,87%,Simulated
+surv-sim-034,SIM-KP-107,2026-10-16T03:52:59.189Z,Maternity,K. pneumoniae,Gentamicin,10.5,R,95%,Simulated
+surv-sim-035,SIM-KP-107,2026-10-16T03:52:59.189Z,Maternity,K. pneumoniae,Meropenem,26.5,S,87%,Simulated
+surv-sim-021,SIM-EC-105,2026-10-16T02:42:21.182Z,Outpatient,E. coli,Ceftriaxone,26.0,S,97%,Simulated
+surv-sim-022,SIM-EC-105,2026-10-16T02:42:21.182Z,Outpatient,E. coli,Ciprofloxacin,32.0,S,94%,Simulated
+surv-sim-023,SIM-EC-105,2026-10-16T02:42:21.182Z,Outpatient,E. coli,Amoxicillin-Clavulanate,22.5,S,93%,Simulated
+surv-sim-024,SIM-EC-105,2026-10-16T02:42:21.182Z,Outpatient,E. coli,Gentamicin,19.0,S,95%,Simulated
+surv-sim-025,SIM-EC-105,2026-10-16T02:42:21.182Z,Outpatient,E. coli,Meropenem,28.0,S,92%,Simulated
+surv-sim-026,SIM-SA-106,2026-10-15T21:10:28.136Z,General Ward,S. aureus,Ceftriaxone,12.0,R,88%,Simulated
+surv-sim-027,SIM-SA-106,2026-10-15T21:10:28.136Z,General Ward,S. aureus,Ciprofloxacin,26.0,S,96%,Simulated
+surv-sim-028,SIM-SA-106,2026-10-15T21:10:28.136Z,General Ward,S. aureus,Amoxicillin-Clavulanate,11.5,R,86%,Simulated
+surv-sim-029,SIM-SA-106,2026-10-15T21:10:28.136Z,General Ward,S. aureus,Gentamicin,13.5,I,89%,Simulated
+surv-sim-030,SIM-SA-106,2026-10-15T21:10:28.136Z,General Ward,S. aureus,Meropenem,28.0,S,91%,Simulated
+surv-sim-036,SIM-SA-108,2026-10-12T18:10:44.137Z,Outpatient,S. aureus,Ceftriaxone,27.5,S,93%,Simulated
+surv-sim-037,SIM-SA-108,2026-10-12T18:10:44.137Z,Outpatient,S. aureus,Ciprofloxacin,24.0,S,99%,Simulated
+surv-sim-038,SIM-SA-108,2026-10-12T18:10:44.137Z,Outpatient,S. aureus,Amoxicillin-Clavulanate,25.5,S,93%,Simulated
+surv-sim-039,SIM-SA-108,2026-10-12T18:10:44.137Z,Outpatient,S. aureus,Gentamicin,16.5,S,97%,Simulated
+surv-sim-040,SIM-SA-108,2026-10-12T18:10:44.137Z,Outpatient,S. aureus,Meropenem,25.0,S,99%,Simulated
+surv-sim-001,SIM-KP-101,2026-10-08T18:57:05.158Z,General Ward,K. pneumoniae,Ceftriaxone,26.0,S,89%,Simulated
+surv-sim-002,SIM-KP-101,2026-10-08T18:57:05.158Z,General Ward,K. pneumoniae,Ciprofloxacin,26.5,S,98%,Simulated
+surv-sim-003,SIM-KP-101,2026-10-08T18:57:05.158Z,General Ward,K. pneumoniae,Amoxicillin-Clavulanate,19.5,S,96%,Simulated
+surv-sim-004,SIM-KP-101,2026-10-08T18:57:05.158Z,General Ward,K. pneumoniae,Gentamicin,9.0,R,87%,Simulated
+surv-sim-005,SIM-KP-101,2026-10-08T18:57:05.158Z,General Ward,K. pneumoniae,Meropenem,28.5,S,96%,Simulated
+surv-sim-011,SIM-KP-103,2026-10-07T06:34:39.572Z,Maternity,K. pneumoniae,Ceftriaxone,21.5,I,87%,Simulated
+surv-sim-012,SIM-KP-103,2026-10-07T06:34:39.572Z,Maternity,K. pneumoniae,Ciprofloxacin,29.0,S,95%,Simulated
+surv-sim-013,SIM-KP-103,2026-10-07T06:34:39.572Z,Maternity,K. pneumoniae,Amoxicillin-Clavulanate,10.0,R,88%,Simulated
+surv-sim-014,SIM-KP-103,2026-10-07T06:34:39.572Z,Maternity,K. pneumoniae,Gentamicin,11.0,R,90%,Simulated
+surv-sim-015,SIM-KP-103,2026-10-07T06:34:39.572Z,Maternity,K. pneumoniae,Meropenem,28.0,S,91%,Simulated
+surv-sim-006,SIM-SA-102,2026-10-07T00:38:57.828Z,Outpatient,S. aureus,Ceftriaxone,26.5,S,98%,Simulated
+surv-sim-007,SIM-SA-102,2026-10-07T00:38:57.828Z,Outpatient,S. aureus,Ciprofloxacin,8.0,R,98%,Simulated
+surv-sim-008,SIM-SA-102,2026-10-07T00:38:57.828Z,Outpatient,S. aureus,Amoxicillin-Clavulanate,22.5,S,94%,Simulated
+surv-sim-009,SIM-SA-102,2026-10-07T00:38:57.828Z,Outpatient,S. aureus,Gentamicin,16.0,S,94%,Simulated
+surv-sim-010,SIM-SA-102,2026-10-07T00:38:57.828Z,Outpatient,S. aureus,Meropenem,24.5,S,88%,Simulated
+surv-sim-016,SIM-EC-104,2026-10-06T17:50:45.795Z,General Ward,E. coli,Ceftriaxone,28.5,S,93%,Simulated
+surv-sim-017,SIM-EC-104,2026-10-06T17:50:45.795Z,General Ward,E. coli,Ciprofloxacin,32.5,S,91%,Simulated
+surv-sim-018,SIM-EC-104,2026-10-06T17:50:45.795Z,General Ward,E. coli,Amoxicillin-Clavulanate,9.0,R,86%,Simulated
+surv-sim-019,SIM-EC-104,2026-10-06T17:50:45.795Z,General Ward,E. coli,Gentamicin,7.5,R,87%,Simulated
+surv-sim-020,SIM-EC-104,2026-10-06T17:50:45.795Z,General Ward,E. coli,Meropenem,29.5,S,90%,Simulated
+
+ASSUMPTIONS & METHODOLOGY,Value / Source
+Dataset Notice,Simulated demo surveillance baseline (real lab validation in progress)
+FX Reference Rate,1 USD = 1600 NGN
+Courses Avoided per Resistant (R) Call,1 course
+Courses Avoided per Intermediate (I) Call,0.35 course (0.50 empirical waste - 0.15 AI residual)
+Empirical Unnecessary Buffer on Susceptible (S),0.15 empirical vs 0.04 AI-guided (0.11 saved)
+Turnaround Time Saved,Unique plates × (36.0 hr manual midpoint − 15 sec AI read)
+Outpatient Benchmark,"~30% (Fleming-Dutra et al., JAMA 2016 (CDC) - https://doi.org/10.1001/jama.2016.4151)"
+CO2e Estimate Method,"Illustrative estimate (~0.31–1.15 kg CO2e per avoided wasted course) covering API manufacturing, primary blister/glass vial packaging, clinic distribution, and unused pharmaceutical waste incineration."
+Packaging Waste Method,Oral regimens modeled at 1.5–2 blister packs per course; parenteral IV/IM regimens modeled at 5–6 vials/ampoules per standard 5-day course.
+Unit Profile: Ceftriaxone (Watch),$11.50 (NGN 18400) | 5 IV/IM vials per 5-day course | 0.68 kg CO2e est.
+Unit Profile: Ciprofloxacin (Watch),$2.80 (NGN 4480) | 1.5 blister packs (10–14 tabs) | 0.31 kg CO2e est.
+Unit Profile: Amoxicillin-Clavulanate (Access),$4.50 (NGN 7200) | 2 oral blister packs | 0.36 kg CO2e est.
+Unit Profile: Gentamicin (Access),$5.20 (NGN 8320) | 5 ampoules/vials | 0.54 kg CO2e est.
+Unit Profile: Meropenem (Watch),$38.00 (NGN 60800) | 6 IV vials | 1.15 kg CO2e est.

@@ -111,8 +111,9 @@ export const RecordingSheetView: React.FC<RecordingSheetViewProps> = ({
               Data Recording Sheet (One Row per Disk)
             </h1>
             <p className="text-sm text-slate-600 mt-1">
-              Structured export matching Section 9 of the Laboratory Requirements Brief ({rows.length}{" "}
-              disk rows across {plates.length} plates). No patient-identifying details stored.
+              Structured export matching the Laboratory Recording Sheet format ({rows.length} disk
+              rows across {plates.length} plates; pre-loaded entries are synthetic demo fixtures).
+              No patient-identifying details stored.
             </p>
           </div>
           <button
@@ -166,8 +167,8 @@ export const RecordingSheetView: React.FC<RecordingSheetViewProps> = ({
                 <th className="py-2.5 px-3 whitespace-nowrap">Antibiotic</th>
                 <th className="py-2.5 px-3 whitespace-nowrap">Disk Content</th>
                 <th className="py-2.5 px-3 whitespace-nowrap">App ZOI</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">Reader 1</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">Reader 2</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">Ref / Reader 1</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">Ref / Reader 2</th>
                 <th className="py-2.5 px-3 whitespace-nowrap">S/I/R</th>
                 <th className="py-2.5 px-3 whitespace-nowrap">Standard</th>
                 <th className="py-2.5 px-3 whitespace-nowrap">Agar & Incubation</th>

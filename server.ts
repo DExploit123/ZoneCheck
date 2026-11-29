@@ -29,6 +29,157 @@ function getGeminiClient(): GoogleGenAI {
   });
 }
 
+// Track per-model quota cooldowns in memory so exhausted free-tier models
+// immediately fall back without hammering the same daily-exhausted model.
+const modelCooldownUntil = new Map<string, number>();
+
+interface ParsedGeminiError {
+  status: number;
+  message: string;
+  isTransient: boolean;
+  isDailyQuota: boolean;
+  retryDelayMs: number;
+}
+
+function parseGeminiError(err: unknown): ParsedGeminiError {
+  const raw = err instanceof Error ? err.message : String(err);
+  let message = raw;
+  let parsedStatus: number | null = null;
+  let isDailyQuota = /PerDay|GenerateRequestsPerDay/i.test(raw);
+  let retryDelayMs = 0;
+
+  if (raw.trim().startsWith("{")) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed?.error?.message) {
+        message = String(parsed.error.message);
+      }
+      if (typeof parsed?.error?.code === "number") {
+        parsedStatus = parsed.error.code;
+      }
+      const details = Array.isArray(parsed?.error?.details) ? parsed.error.details : [];
+      for (const d of details) {
+        if (typeof d?.retryDelay === "string") {
+          const secs = Number.parseFloat(d.retryDelay.replace(/s$/i, ""));
+          if (Number.isFinite(secs) && secs > 0) {
+            retryDelayMs = Math.round(secs * 1000);
+          }
+        }
+        if (Array.isArray(d?.violations)) {
+          for (const v of d.violations) {
+            if (/PerDay|Daily/i.test(String(v?.quotaId ?? "") + String(v?.quotaMetric ?? ""))) {
+              isDailyQuota = true;
+            }
+          }
+        }
+      }
+    } catch {
+      // Keep raw string if not valid JSON
+    }
+  }
+
+  const status =
+    parsedStatus ??
+    (raw.includes("API_KEY_INVALID") || raw.includes("PERMISSION_DENIED") || raw.includes("403")
+      ? 403
+      : raw.includes("RESOURCE_EXHAUSTED") || raw.includes("429")
+        ? 429
+        : raw.includes("UNAVAILABLE") || raw.includes("503") || raw.includes("high demand")
+          ? 503
+          : raw.includes("NOT_FOUND") || raw.includes("404")
+            ? 404
+            : 500);
+
+  if (retryDelayMs >= 120_000) {
+    isDailyQuota = true;
+  }
+
+  return {
+    status,
+    message,
+    isTransient: status === 429 || status === 503,
+    isDailyQuota,
+    retryDelayMs,
+  };
+}
+
+class ApiHttpError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function generateWithModelFallback(
+  ai: GoogleGenAI,
+  candidates: Array<{ model: string; thinkingLevel: ThinkingLevel }>,
+  buildRequest: (candidate: { model: string; thinkingLevel: ThinkingLevel }) => {
+    contents: unknown;
+    config: Record<string, unknown>;
+  }
+): Promise<{ text: string; modelUsed: string }> {
+  const now = Date.now();
+  const activeCandidates = candidates.filter((c) => (modelCooldownUntil.get(c.model) ?? 0) <= now);
+  const queue = activeCandidates.length > 0 ? activeCandidates : [candidates[candidates.length - 1]];
+
+  let lastParsed: ParsedGeminiError | null = null;
+
+  for (let i = 0; i < queue.length; i++) {
+    const candidate = queue[i];
+    try {
+      if (i > 0) {
+        await new Promise((r) => setTimeout(r, 400));
+      }
+      const req = buildRequest(candidate);
+      const response = await ai.models.generateContent({
+        model: candidate.model,
+        contents: req.contents as Parameters<typeof ai.models.generateContent>[0]["contents"],
+        config: req.config as Parameters<typeof ai.models.generateContent>[0]["config"],
+      });
+      return {
+        text: (response.text ?? "{}").trim(),
+        modelUsed: candidate.model,
+      };
+    } catch (err: unknown) {
+      const parsed = parseGeminiError(err);
+      lastParsed = parsed;
+
+      if (parsed.status === 429 && (parsed.isDailyQuota || parsed.retryDelayMs >= 60_000)) {
+        const cooldownMs = Math.min(Math.max(parsed.retryDelayMs, 5 * 60_000), 6 * 3600_000);
+        modelCooldownUntil.set(candidate.model, Date.now() + cooldownMs);
+      }
+
+      if (!parsed.isTransient) {
+        throw new ApiHttpError(parsed.status, parsed.message);
+      }
+
+      if (i < queue.length - 1) {
+        console.info(
+          `Switching from ${candidate.model} (HTTP ${parsed.status}) to fallback ${queue[i + 1].model}`
+        );
+      }
+    }
+  }
+
+  if (lastParsed?.status === 429) {
+    throw new ApiHttpError(
+      429,
+      "Gemini API free-tier request quota exceeded across available models. Please wait for quota reset or select a billing-enabled API key in Settings > Secrets."
+    );
+  }
+  if (lastParsed?.status === 503) {
+    throw new ApiHttpError(
+      503,
+      "Gemini Vision service is temporarily busy. Please try again in a few seconds."
+    );
+  }
+  throw new ApiHttpError(
+    lastParsed?.status ?? 500,
+    lastParsed?.message ?? "AI request failed."
+  );
+}
+
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: "18mb" }));
@@ -172,67 +323,33 @@ async function startServer() {
       };
 
       const attemptModels = [
-        { model: "gemini-4-hydrogen", thinkingLevel: ThinkingLevel.MEDIUM },
         { model: "gemini-4-hydrogen", thinkingLevel: ThinkingLevel.LOW },
         { model: "gemini-3.1-flash-lite", thinkingLevel: ThinkingLevel.MINIMAL },
       ];
 
-      let lastErr: unknown = null;
-      let responseText: string | null = null;
-      let modelUsed = "gemini-4-hydrogen";
-
-      for (let i = 0; i < attemptModels.length; i++) {
-        const candidate = attemptModels[i];
-        try {
-          if (i > 0) {
-            const delayMs = 700 * i;
-            await new Promise((r) => setTimeout(r, delayMs));
-          }
-
-          const response = await ai.models.generateContent({
-            model: candidate.model,
-            contents: {
-              parts: [
-                {
-                  inlineData: {
-                    mimeType: normalizedMime,
-                    data: imageBase64,
-                  },
+      const { text: responseText, modelUsed } = await generateWithModelFallback(
+        ai,
+        attemptModels,
+        (candidate) => ({
+          contents: {
+            parts: [
+              {
+                inlineData: {
+                  mimeType: normalizedMime,
+                  data: imageBase64,
                 },
-                { text: prompt },
-              ],
-            },
-            config: {
-              systemInstruction,
-              thinkingConfig: { thinkingLevel: candidate.thinkingLevel },
-              responseMimeType: "application/json",
-              responseSchema,
-            },
-          });
-
-          responseText = (response.text ?? "{}").trim();
-          modelUsed = candidate.model;
-          break;
-        } catch (err: unknown) {
-          lastErr = err;
-          const msg = err instanceof Error ? err.message : String(err);
-          const isTransient =
-            msg.includes("503") ||
-            msg.includes("UNAVAILABLE") ||
-            msg.includes("429") ||
-            msg.includes("RESOURCE_EXHAUSTED");
-          if (!isTransient) {
-            throw err;
-          }
-          console.warn(
-            `Transient Vision API error on ${candidate.model} (attempt ${i + 1}): ${msg}`
-          );
-        }
-      }
-
-      if (responseText === null) {
-        throw lastErr ?? new Error("Vision service temporarily unavailable.");
-      }
+              },
+              { text: prompt },
+            ],
+          },
+          config: {
+            systemInstruction,
+            thinkingConfig: { thinkingLevel: candidate.thinkingLevel },
+            responseMimeType: "application/json",
+            responseSchema,
+          },
+        })
+      );
 
       const parsed = JSON.parse(responseText) as {
         plateShape?: string;
@@ -422,31 +539,13 @@ async function startServer() {
         modelUsed,
       });
     } catch (err: unknown) {
-      let message =
-        err instanceof Error ? err.message : "Failed to analyze Kirby-Bauer plate image.";
-
-      // Extract clean message if SDK returned JSON-encoded error string
-      if (message.trim().startsWith("{")) {
-        try {
-          const parsedErr = JSON.parse(message);
-          if (parsedErr?.error?.message) {
-            message = String(parsedErr.error.message);
-          }
-        } catch {
-          // Keep original string if not valid JSON
-        }
+      if (err instanceof ApiHttpError) {
+        console.error(`Plate analysis error (HTTP ${err.status}): ${err.message}`);
+        return res.status(err.status).json({ error: err.message });
       }
-
-      const status =
-        message.includes("API_KEY_INVALID") || message.includes("PERMISSION_DENIED")
-          ? 403
-          : message.includes("RESOURCE_EXHAUSTED") || message.includes("429")
-            ? 429
-            : message.includes("UNAVAILABLE") || message.includes("503") || message.includes("high demand")
-              ? 503
-              : 500;
-      console.error("Plate analysis error:", err);
-      return res.status(status).json({ error: message });
+      const parsed = parseGeminiError(err);
+      console.error(`Plate analysis error (HTTP ${parsed.status}): ${parsed.message}`);
+      return res.status(parsed.status).json({ error: parsed.message });
     }
   });
 
@@ -516,44 +615,19 @@ async function startServer() {
         { model: "gemini-3.1-flash-lite", thinkingLevel: ThinkingLevel.MINIMAL },
       ];
 
-      let lastErr: unknown = null;
-      let responseText: string | null = null;
-      let modelUsed = "gemini-4-hydrogen";
-
-      for (let i = 0; i < attemptModels.length; i++) {
-        const candidate = attemptModels[i];
-        try {
-          if (i > 0) {
-            await new Promise((r) => setTimeout(r, 600));
-          }
-          const response = await ai.models.generateContent({
-            model: candidate.model,
-            contents: prompt,
-            config: {
-              systemInstruction,
-              thinkingConfig: { thinkingLevel: candidate.thinkingLevel },
-              responseMimeType: "application/json",
-              responseSchema,
-            },
-          });
-          responseText = (response.text ?? "{}").trim();
-          modelUsed = candidate.model;
-          break;
-        } catch (err: unknown) {
-          lastErr = err;
-          const msg = err instanceof Error ? err.message : String(err);
-          const isTransient =
-            msg.includes("503") ||
-            msg.includes("UNAVAILABLE") ||
-            msg.includes("429") ||
-            msg.includes("RESOURCE_EXHAUSTED");
-          if (!isTransient) throw err;
-        }
-      }
-
-      if (responseText === null) {
-        throw lastErr ?? new Error("Stewardship AI service temporarily unavailable.");
-      }
+      const { text: responseText, modelUsed } = await generateWithModelFallback(
+        ai,
+        attemptModels,
+        (candidate) => ({
+          contents: prompt,
+          config: {
+            systemInstruction,
+            thinkingConfig: { thinkingLevel: candidate.thinkingLevel },
+            responseMimeType: "application/json",
+            responseSchema,
+          },
+        })
+      );
 
       const parsed = JSON.parse(responseText) as {
         summaryHeadline?: string;
@@ -572,28 +646,13 @@ async function startServer() {
         modelUsed,
       });
     } catch (err: unknown) {
-      let message =
-        err instanceof Error ? err.message : "Failed to generate stewardship recommendation.";
-      if (message.trim().startsWith("{")) {
-        try {
-          const parsedErr = JSON.parse(message);
-          if (parsedErr?.error?.message) {
-            message = String(parsedErr.error.message);
-          }
-        } catch {
-          // Keep original string
-        }
+      if (err instanceof ApiHttpError) {
+        console.error(`Stewardship insight error (HTTP ${err.status}): ${err.message}`);
+        return res.status(err.status).json({ error: err.message });
       }
-      const status =
-        message.includes("API_KEY_INVALID") || message.includes("PERMISSION_DENIED")
-          ? 403
-          : message.includes("RESOURCE_EXHAUSTED") || message.includes("429")
-            ? 429
-            : message.includes("UNAVAILABLE") || message.includes("503")
-              ? 503
-              : 500;
-      console.error("Stewardship insight error:", err);
-      return res.status(status).json({ error: message });
+      const parsed = parseGeminiError(err);
+      console.error(`Stewardship insight error (HTTP ${parsed.status}): ${parsed.message}`);
+      return res.status(parsed.status).json({ error: parsed.message });
     }
   });
 

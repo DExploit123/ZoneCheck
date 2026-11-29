@@ -9,7 +9,7 @@ export const SAMPLE_PLATES: SavedPlateRecord[] = [
     metadata: {
       plateId: "EC-007",
       organism: "E. coli",
-      strainType: "ATCC 25922 / QC + Mixed Panel",
+      strainType: "Synthetic Demo Plate (Mixed Panel)",
       plateDiameterMm: 90,
       knownDiskDiameterMm: 6.0,
       agarDetails: "Mueller-Hinton Agar (Oxoid, Lot 123, 4 mm, pH 7.3)",
@@ -17,16 +17,17 @@ export const SAMPLE_PLATES: SavedPlateRecord[] = [
       inoculationTime: "2026-11-20 09:15",
       incubationStartTime: "2026-11-20 09:30",
       readingTime: "2026-11-21 08:30",
-      photoFileName: "EC-007_photo1.jpg",
+      photoFileName: "EC-007_synthetic_demo.jpg",
       lidRemoved: true,
-      phoneModel: "Pixel 8 Pro (25 cm stand)",
+      phoneModel: "Demo fixture image",
       standard: "CLSI_2025",
     },
     imageQuality: {
       overheadAlignmentOk: true,
       glareDetected: false,
       overlappingZonesDetected: false,
-      lawnUniformityNote: "Even 0.5 McFarland lawn on matte dark background; sharp ring margins.",
+      lawnUniformityNote:
+        "Synthetic demo plate image; printed alphanumeric codes (A33, A50, etc.) are illustrative fixture labels mapped to a mixed E. coli panel.",
     },
     disks: [
       {
@@ -129,24 +130,25 @@ export const SAMPLE_PLATES: SavedPlateRecord[] = [
     metadata: {
       plateId: "SA-014",
       organism: "S. aureus",
-      strainType: "Clinical Isolate (Suspected MRSA)",
+      strainType: "Synthetic Demo Plate (Not a Real Clinical Isolate)",
       plateDiameterMm: 90,
       knownDiskDiameterMm: 6.0,
-      agarDetails: "Mueller-Hinton Agar (BD BBL, Lot 882, 4 mm, pH 7.3)",
+      agarDetails: "Mueller-Hinton Agar (Demo Fixture, 4 mm)",
       incubationDetails: "35 °C, ambient air, inverted, 20 h",
       inoculationTime: "2026-11-21 12:40",
       incubationStartTime: "2026-11-21 12:55",
       readingTime: "2026-11-22 09:10",
-      photoFileName: "SA-014_photo1.jpg",
+      photoFileName: "SA-014_synthetic_demo.jpg",
       lidRemoved: true,
-      phoneModel: "Pixel 8 Pro (25 cm stand)",
+      phoneModel: "Synthetic demo image",
       standard: "CLSI_2025",
     },
     imageQuality: {
       overheadAlignmentOk: true,
       glareDetected: false,
       overlappingZonesDetected: false,
-      lawnUniformityNote: "Confluent S. aureus lawn; faint inner haze visible around central TET 30µg disk.",
+      lawnUniformityNote:
+        "Synthetic demo plate image (not a clinical plate). Printed disk labels (OX 1µg, PEN 10) do not match the demo antibiotics assigned in the app.",
     },
     disks: [
       {
@@ -261,9 +263,9 @@ export const SAMPLE_PLATES: SavedPlateRecord[] = [
   },
 ];
 
-// Additional pre-validated pilot plates (Section 6: early 5-10 plate calibration cohort)
-// used in the Validation & Pitch dashboard alongside active confirmed plates.
-export const PILOT_VALIDATION_COHORT: SavedPlateRecord[] = [
+// Synthetic demo fixture plates (seeded reference baselines used in the Validation tab
+// alongside any live confirmed plates uploaded by the user).
+export const DEMO_FIXTURE_PLATES: SavedPlateRecord[] = [
   {
     id: "plate-ec-002",
     savedAt: "2026-11-18T08:15:00Z",
@@ -272,24 +274,24 @@ export const PILOT_VALIDATION_COHORT: SavedPlateRecord[] = [
     metadata: {
       plateId: "EC-002",
       organism: "E. coli",
-      strainType: "ATCC 25922 (QC Reference)",
+      strainType: "Demo Fixture (Synthetic E. coli Baseline)",
       plateDiameterMm: 90,
       knownDiskDiameterMm: 6.0,
-      agarDetails: "Mueller-Hinton Agar (Oxoid, Lot 118, 4 mm)",
+      agarDetails: "Mueller-Hinton Agar (Demo Fixture, 4 mm)",
       incubationDetails: "35 °C, ambient air, 18 h",
       inoculationTime: "2026-11-17 13:50",
       incubationStartTime: "2026-11-17 14:02",
       readingTime: "2026-11-18 08:15",
-      photoFileName: "EC-002_photo1.jpg",
+      photoFileName: "EC-002_demo_fixture.jpg",
       lidRemoved: true,
-      phoneModel: "Pixel 8 Pro (25 cm stand)",
+      phoneModel: "Demo fixture image",
       standard: "CLSI_2025",
     },
     imageQuality: {
       overheadAlignmentOk: true,
       glareDetected: false,
       overlappingZonesDetected: false,
-      lawnUniformityNote: "QC reference plate within CLSI expected range",
+      lawnUniformityNote: "Synthetic demo fixture reusing EC-007 sample image for UI baseline checks.",
     },
     disks: [
       {
@@ -374,24 +376,24 @@ export const PILOT_VALIDATION_COHORT: SavedPlateRecord[] = [
     metadata: {
       plateId: "SA-009",
       organism: "S. aureus",
-      strainType: "ATCC 25923 (QC Reference)",
+      strainType: "Demo Fixture (Synthetic S. aureus Baseline)",
       plateDiameterMm: 90,
       knownDiskDiameterMm: 6.0,
-      agarDetails: "Mueller-Hinton Agar (BD BBL, Lot 880, 4 mm)",
+      agarDetails: "Mueller-Hinton Agar (Demo Fixture, 4 mm)",
       incubationDetails: "35 °C, ambient air, 18 h",
       inoculationTime: "2026-11-18 14:10",
       incubationStartTime: "2026-11-18 14:22",
       readingTime: "2026-11-19 08:40",
-      photoFileName: "SA-009_photo1.jpg",
+      photoFileName: "SA-009_demo_fixture.jpg",
       lidRemoved: false,
-      phoneModel: "iPhone 15 (through base, lid on)",
+      phoneModel: "Demo fixture image",
       standard: "CLSI_2025",
     },
     imageQuality: {
       overheadAlignmentOk: true,
       glareDetected: false,
       overlappingZonesDetected: false,
-      lawnUniformityNote: "Photographed through base with lid closed per biosafety SOP.",
+      lawnUniformityNote: "Synthetic demo fixture reusing SA-014 sample image for UI baseline checks.",
     },
     disks: [
       {
