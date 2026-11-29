@@ -138,7 +138,7 @@ export const RecordingSheetView: React.FC<RecordingSheetViewProps> = ({
           </div>
 
           <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-md border border-slate-200">
-            {(["ALL", "E. coli", "S. aureus"] as const).map((opt) => (
+            {(["ALL", "E. coli", "K. pneumoniae", "S. aureus"] as const).map((opt) => (
               <button
                 key={opt}
                 type="button"

@@ -98,7 +98,7 @@ export const BreakpointManagerView: React.FC<BreakpointManagerViewProps> = ({
           <div className="flex items-center gap-2">
             <span className="text-xs font-medium text-slate-600">Organism Panel:</span>
             <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-md border border-slate-200">
-              {(["E. coli", "S. aureus"] as OrganismId[]).map((org) => (
+              {(["E. coli", "K. pneumoniae", "S. aureus"] as OrganismId[]).map((org) => (
                 <button
                   key={org}
                   type="button"

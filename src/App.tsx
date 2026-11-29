@@ -3,22 +3,31 @@ import { Camera, CheckCircle2, SlidersHorizontal, Upload } from "lucide-react";
 import {
   BreakpointRule,
   BreakpointStandardId,
+  ClinicUnit,
   DetectedDisk,
   ImageQualityReport,
   OrganismId,
   PlateMetadata,
   SavedPlateRecord,
+  SurveillanceRecord,
 } from "./types/amr";
-import { INITIAL_BREAKPOINTS } from "./data/breakpoints";
+import { INITIAL_BREAKPOINTS, interpretZoneDiameter } from "./data/breakpoints";
 import { PILOT_VALIDATION_COHORT, SAMPLE_PLATES } from "./data/samplePlates";
-import { fileToDataUrl, imageUrlToResizedBase64 } from "./utils/calibration";
+import {
+  loadSurveillanceRecords,
+  normalizeAntibioticName,
+  resetSurveillanceRecords,
+  saveSurveillanceRecords,
+} from "./data/surveillanceDataset";
+import { computeDiskZoiMm, fileToDataUrl, imageUrlToResizedBase64 } from "./utils/calibration";
 import { PlateCaliperCanvas } from "./components/PlateCaliperCanvas";
 import { DiskInspectorPanel } from "./components/DiskInspectorPanel";
 import { ValidationPitchView } from "./components/ValidationPitchView";
 import { BreakpointManagerView } from "./components/BreakpointManagerView";
 import { RecordingSheetView } from "./components/RecordingSheetView";
+import { StewardshipDashboardView } from "./components/StewardshipDashboardView";
 
-type AppTab = "reader" | "validation" | "breakpoints" | "sheet";
+type AppTab = "reader" | "stewardship" | "validation" | "breakpoints" | "sheet";
 
 function guessAntibioticFromCode(
   printedCode: string,
@@ -47,14 +56,30 @@ function guessAntibioticFromCode(
     }
   }
 
-  // Known alternative standard abbreviations (e.g. GEN for Gentamicin CN, TMP/SMX for SXT)
-  if (alphaToken === "GEN" || alphaToken === "GM") {
-    const gen = orgRules.find((r) => r.shortCode === "CN");
-    if (gen) return { antibiotic: gen.antibiotic, diskContentUg: gen.diskContentUg };
-  }
-  if (alphaToken === "CLI") {
-    const cli = orgRules.find((r) => r.shortCode === "DA");
-    if (cli) return { antibiotic: cli.antibiotic, diskContentUg: cli.diskContentUg };
+  // Known alternative standard abbreviations (never default unknown veterinary/other codes)
+  const aliasMap: Record<string, string> = {
+    AM: "AMP",
+    AM10: "AMP",
+    AMP10: "AMP",
+    GEN: "CN",
+    GM: "CN",
+    CLI: "DA",
+    TZP: "TPZ",
+    PTZ: "TPZ",
+    AN: "AK",
+    AMI: "AK",
+    ET: "ETP",
+    ERT: "ETP",
+    CPM: "FEP",
+    CXT: "FOX",
+    CPD10: "CPD",
+    TS: "SXT",
+    COT: "SXT",
+  };
+  const mappedShort = aliasMap[alphaToken] || aliasMap[tokens.join("")];
+  if (mappedShort) {
+    const matched = orgRules.find((r) => r.shortCode.toUpperCase() === mappedShort);
+    if (matched) return { antibiotic: matched.antibiotic, diskContentUg: matched.diskContentUg };
   }
 
   // Never default unknown codes to Ampicillin or any other panel drug
@@ -82,6 +107,11 @@ export default function App() {
     initialPlate.disks[0]?.id ?? null
   );
 
+  const [surveillanceRecords, setSurveillanceRecords] = useState<SurveillanceRecord[]>(() =>
+    loadSurveillanceRecords()
+  );
+  const [activeClinicUnit, setActiveClinicUnit] = useState<ClinicUnit>("Outpatient");
+
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [saveToast, setSaveToast] = useState<string | null>(null);
@@ -89,11 +119,66 @@ export default function App() {
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  const syncScanToSurveillance = (
+    scanBatchId: string,
+    plateIdValue: string,
+    organismValue: OrganismId,
+    standardValue: BreakpointStandardId,
+    unitValue: ClinicUnit,
+    knownDiskMm: number,
+    scaleNorm: number,
+    scannedDisks: DetectedDisk[]
+  ) => {
+    const nowIso = new Date().toISOString();
+    const newEntries: SurveillanceRecord[] = [];
+
+    scannedDisks.forEach((disk, idx) => {
+      if (!disk.antibiotic) return;
+      const zoiMm = computeDiskZoiMm(disk, scaleNorm, knownDiskMm);
+      const { call } = interpretZoneDiameter(
+        zoiMm,
+        disk.antibiotic,
+        organismValue,
+        standardValue,
+        breakpoints
+      );
+      if (call === "UNASSIGNED") return;
+
+      newEntries.push({
+        id: `surv-live-${scanBatchId}-${idx}`,
+        scanBatchId,
+        plateId: plateIdValue,
+        pathogen: organismValue,
+        clinicUnit: unitValue,
+        antibiotic: normalizeAntibioticName(disk.antibiotic),
+        zoneDiameterMm: zoiMm,
+        classification: call,
+        confidence: Number(disk.confidence ?? 0.9),
+        timestamp: nowIso,
+        source: "live_scan",
+      });
+    });
+
+    if (newEntries.length === 0) return 0;
+
+    setSurveillanceRecords((prev) => {
+      const withoutBatch = prev.filter((r) => r.scanBatchId !== scanBatchId);
+      const next = [...newEntries, ...withoutBatch];
+      saveSurveillanceRecords(next);
+      return next;
+    });
+
+    return newEntries.length;
+  };
+
   const loadSampleOrSavedPlate = (plate: SavedPlateRecord) => {
     setActiveRecordId(plate.id);
     setImageUrl(plate.imageUrl);
     setScaleDiskNorm(plate.scaleDiskNorm);
     setMetadata({ ...plate.metadata });
+    if (plate.metadata.clinicUnit) {
+      setActiveClinicUnit(plate.metadata.clinicUnit);
+    }
     setDisks(plate.disks.map((d) => ({ ...d })));
     setImageQuality({ ...plate.imageQuality });
     setSelectedDiskId(plate.disks[0]?.id ?? null);
@@ -109,8 +194,14 @@ export default function App() {
     try {
       const dataUrl = await fileToDataUrl(file);
       const nextNum = savedPlates.length + 15;
-      const prefix = metadata.organism === "E. coli" ? "EC" : "SA";
+      const prefix =
+        metadata.organism === "E. coli"
+          ? "EC"
+          : metadata.organism === "K. pneumoniae"
+            ? "KP"
+            : "SA";
       const newId = `plate-custom-${Date.now()}`;
+      const nextPlateId = `${prefix}-${String(nextNum).padStart(3, "0")}`;
       setActiveRecordId(newId);
       setImageUrl(dataUrl);
       setDisks([]);
@@ -119,7 +210,8 @@ export default function App() {
       setSaveToast(null);
       setMetadata((prev) => ({
         ...prev,
-        plateId: `${prefix}-${String(nextNum).padStart(3, "0")}`,
+        plateId: nextPlateId,
+        clinicUnit: activeClinicUnit,
         photoFileName: file.name || `${prefix}-${nextNum}_photo1.jpg`,
         readingTime: new Date().toISOString().slice(0, 16).replace("T", " "),
       }));
@@ -130,7 +222,13 @@ export default function App() {
         lawnUniformityNote: "Ready for Vision AI disk detection or manual disk placement.",
       });
       setActiveTab("reader");
-      await runVisionDetection(dataUrl, metadata.organism, metadata.plateDiameterMm);
+      await runVisionDetection(
+        dataUrl,
+        metadata.organism,
+        metadata.plateDiameterMm,
+        nextPlateId,
+        newId
+      );
     } catch (err: unknown) {
       setAnalysisError(err instanceof Error ? err.message : "Failed to load selected image.");
     }
@@ -139,7 +237,9 @@ export default function App() {
   const runVisionDetection = async (
     targetImageUrl = imageUrl,
     targetOrganism = metadata.organism,
-    targetPlateMm = metadata.plateDiameterMm
+    targetPlateMm = metadata.plateDiameterMm,
+    targetPlateId = metadata.plateId,
+    targetBatchId = activeRecordId
   ) => {
     setIsAnalyzing(true);
     setAnalysisError(null);
@@ -279,6 +379,24 @@ export default function App() {
           ),
         });
       }
+
+      const loggedCount = syncScanToSurveillance(
+        targetBatchId,
+        targetPlateId,
+        targetOrganism,
+        metadata.standard,
+        activeClinicUnit,
+        metadata.knownDiskDiameterMm,
+        Number(medianScale.toFixed(1)),
+        mappedDisks
+      );
+      if (loggedCount > 0) {
+        setSaveToast(
+          `Detected ${mappedDisks.length} disks · Logged ${loggedCount} classified zone${
+            loggedCount === 1 ? "" : "s"
+          } to Stewardship & Utilization.`
+        );
+      }
     } catch (err: unknown) {
       setAnalysisError(
         err instanceof Error ? err.message : "Vision AI detection encountered an error."
@@ -334,7 +452,7 @@ export default function App() {
       savedAt: new Date().toISOString(),
       imageUrl,
       scaleDiskNorm,
-      metadata: { ...metadata },
+      metadata: { ...metadata, clinicUnit: activeClinicUnit },
       disks: confirmedDisks,
       imageQuality: { ...imageQuality },
     };
@@ -347,8 +465,21 @@ export default function App() {
       return [record, ...prev];
     });
 
+    const loggedCount = syncScanToSurveillance(
+      activeRecordId,
+      metadata.plateId,
+      metadata.organism,
+      metadata.standard,
+      activeClinicUnit,
+      metadata.knownDiskDiameterMm,
+      scaleDiskNorm,
+      confirmedDisks
+    );
+
     setSaveToast(
-      `Plate ${metadata.plateId} saved (${confirmedDisks.length} disks confirmed).`
+      `Plate ${metadata.plateId} saved (${confirmedDisks.length} disks confirmed${
+        loggedCount > 0 ? ` · ${loggedCount} synced to Stewardship` : ""
+      }).`
     );
   };
 
@@ -389,6 +520,7 @@ export default function App() {
             {(
               [
                 { id: "reader", label: "Plate Reader" },
+                { id: "stewardship", label: "Stewardship & Utilization" },
                 { id: "validation", label: "Validation" },
                 { id: "breakpoints", label: "Breakpoints" },
                 { id: "sheet", label: "Recording Sheet" },
@@ -426,6 +558,7 @@ export default function App() {
           {(
             [
               { id: "reader", label: "Plate Reader" },
+              { id: "stewardship", label: "Stewardship & Utilization" },
               { id: "validation", label: "Validation" },
               { id: "breakpoints", label: "Breakpoints" },
               { id: "sheet", label: "Recording Sheet" },
@@ -489,17 +622,17 @@ export default function App() {
                   </button>
                 </div>
 
-                {/* Essential Clinical Context: Organism + Standard + Optional Details */}
+                {/* Essential Clinical Context: Organism + Standard + Clinic Unit + Optional Details */}
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-md border border-slate-200">
-                    {(["E. coli", "S. aureus"] as OrganismId[]).map((org) => (
+                    {(["E. coli", "K. pneumoniae", "S. aureus"] as OrganismId[]).map((org) => (
                       <button
                         key={org}
                         type="button"
                         onClick={() =>
                           setMetadata((prev) => ({ ...prev, organism: org }))
                         }
-                        className={`px-2.5 py-1 text-xs font-medium italic rounded transition-colors cursor-pointer ${
+                        className={`px-2.5 py-1 text-xs font-medium italic rounded transition-colors whitespace-nowrap cursor-pointer ${
                           metadata.organism === org
                             ? "bg-white text-slate-900 shadow-xs"
                             : "text-slate-600 hover:text-slate-900"
@@ -516,7 +649,7 @@ export default function App() {
                         key={std}
                         type="button"
                         onClick={() => handleChangeStandard(std)}
-                        className={`px-2.5 py-1 text-xs font-medium rounded transition-colors cursor-pointer ${
+                        className={`px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
                           metadata.standard === std
                             ? "bg-white text-slate-900 shadow-xs"
                             : "text-slate-600 hover:text-slate-900"
@@ -526,6 +659,21 @@ export default function App() {
                       </button>
                     ))}
                   </div>
+
+                  <select
+                    value={activeClinicUnit}
+                    onChange={(e) => {
+                      const unit = e.target.value as ClinicUnit;
+                      setActiveClinicUnit(unit);
+                      setMetadata((prev) => ({ ...prev, clinicUnit: unit }));
+                    }}
+                    aria-label="Clinic unit for scan logging"
+                    className="px-2.5 py-1.5 text-xs font-medium bg-white border border-slate-200 rounded-md text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-600 cursor-pointer"
+                  >
+                    <option value="Outpatient">Outpatient</option>
+                    <option value="Maternity">Maternity</option>
+                    <option value="General Ward">General Ward</option>
+                  </select>
 
                   <button
                     type="button"
@@ -666,6 +814,14 @@ export default function App() {
               </div>
             </div>
           </div>
+        )}
+
+        {activeTab === "stewardship" && (
+          <StewardshipDashboardView
+            records={surveillanceRecords}
+            onResetDataset={() => setSurveillanceRecords(resetSurveillanceRecords())}
+            onGoToScanner={() => setActiveTab("reader")}
+          />
         )}
 
         {activeTab === "validation" && (
