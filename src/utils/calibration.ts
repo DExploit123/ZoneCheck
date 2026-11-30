@@ -25,6 +25,82 @@ export function zoiMmToNorm(
   return (Math.max(knownDiskDiameterMm, zoiMm) / knownDiskDiameterMm) * globalScaleDiskNorm;
 }
 
+function parsePotencyNumbers(text: string): number[] {
+  const cleaned = text.replace(/µg|ug|mcg/gi, " ").trim();
+  const slashMatch = cleaned.match(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);
+  if (slashMatch) {
+    const a = Number(slashMatch[1]);
+    const b = Number(slashMatch[2]);
+    if (Number.isFinite(a) && Number.isFinite(b)) {
+      return [a, b, Number((a + b).toFixed(2))];
+    }
+  }
+  const nums = cleaned.match(/\d+(?:\.\d+)?/g);
+  if (!nums) return [];
+  return nums.map(Number).filter((n) => Number.isFinite(n) && n > 0);
+}
+
+export function inferPrintedDiskContentUg(
+  printedCode: string,
+  defaultContentUg: string
+): string {
+  const code = printedCode.trim();
+  if (!code) return defaultContentUg;
+
+  const slashMatch = code.match(/(\d+(?:\.\d+)?\s*\/\s*\d+(?:\.\d+)?)/);
+  if (slashMatch) {
+    return `${slashMatch[1].replace(/\s+/g, "")} µg`;
+  }
+
+  // Extract trailing potency number (e.g. "CAZ 10" -> 10, "TPZ 36" -> 36, "TZP 110" -> 110)
+  const trailingMatch = code.match(/(?:^|[^0-9])(\d+(?:\.\d+)?)\s*(?:µg|ug|mcg)?$/i);
+  if (!trailingMatch) return defaultContentUg;
+  const val = Number(trailingMatch[1]);
+  if (!Number.isFinite(val) || val <= 0) return defaultContentUg;
+
+  // Map common total combination sums back to ratio strings
+  if (Math.abs(val - 36) < 0.1) return "30/6 µg";
+  if (Math.abs(val - 110) < 0.1) return "100/10 µg";
+  if (Math.abs(val - 25) < 0.1 && /SXT|TS|COT|STX|SMZ|TMP/i.test(code)) {
+    return "1.25/23.75 µg";
+  }
+  if (Math.abs(val - 30) < 0.1 && /AMC|AUG|AX|XL/i.test(code)) {
+    return "20/10 µg";
+  }
+  return `${val} µg`;
+}
+
+export function checkDiskPotencyMismatch(
+  printedCode: string,
+  diskContentUg: string,
+  expectedRuleContentUg: string | undefined
+): { mismatch: boolean; actualLabel: string; expectedLabel: string } | null {
+  if (!expectedRuleContentUg) return null;
+  const expectedNums = parsePotencyNumbers(expectedRuleContentUg);
+  if (expectedNums.length === 0) return null;
+
+  // Prefer explicit potency from printedCode if present; otherwise check stored diskContentUg
+  const printedNums = parsePotencyNumbers(printedCode);
+  const actualLabel =
+    printedNums.length > 0
+      ? inferPrintedDiskContentUg(printedCode, diskContentUg)
+      : diskContentUg.trim();
+  const actualNums = printedNums.length > 0 ? printedNums : parsePotencyNumbers(diskContentUg);
+
+  if (actualNums.length === 0) return null;
+
+  const matchesExpected = actualNums.some((a) =>
+    expectedNums.some((e) => Math.abs(a - e) <= 0.5)
+  );
+  if (matchesExpected) return null;
+
+  return {
+    mismatch: true,
+    actualLabel,
+    expectedLabel: expectedRuleContentUg,
+  };
+}
+
 export async function imageUrlToResizedBase64(
   url: string,
   maxDimension = 1400

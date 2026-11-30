@@ -119,7 +119,7 @@ export const RecordingSheetView: React.FC<RecordingSheetViewProps> = ({
           <button
             type="button"
             onClick={handleDownloadCsv}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-sky-700 hover:bg-sky-800 rounded-md transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Download className="w-4 h-4" />
             <span>Export CSV</span>
@@ -134,7 +134,7 @@ export const RecordingSheetView: React.FC<RecordingSheetViewProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filter plate ID, antibiotic, notes..."
-              className="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
+              className="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded-md bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-700"
             />
           </div>
 
@@ -183,7 +183,7 @@ export const RecordingSheetView: React.FC<RecordingSheetViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onLoadPlateToReader(row.plateRecordId)}
-                      className="text-sky-700 hover:underline"
+                      className="text-teal-700 hover:underline cursor-pointer"
                     >
                       {row.plateId}
                     </button>

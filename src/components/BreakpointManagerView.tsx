@@ -243,7 +243,7 @@ export const BreakpointManagerView: React.FC<BreakpointManagerViewProps> = ({
           </div>
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 font-medium text-white bg-slate-900 hover:bg-slate-800 rounded transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 font-medium text-white bg-teal-700 hover:bg-teal-800 rounded transition-colors whitespace-nowrap cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Rule</span>

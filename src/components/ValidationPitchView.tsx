@@ -146,13 +146,13 @@ export const ValidationPitchView: React.FC<ValidationPitchViewProps> = ({
       <div className="bg-white border border-slate-200 rounded-lg p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div>
               <h1 className="text-xl font-semibold text-slate-900">
                 Calibration Benchmark &amp; Demo Fixtures
               </h1>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
-                Demo fixtures. Real lab validation in progress.
-              </span>
+              <p className="text-xs font-medium text-amber-800 mt-1">
+                Demo fixtures · Real lab validation in progress
+              </p>
             </div>
             <p className="text-sm text-slate-600 mt-1.5 max-w-3xl">
               Geometry and breakpoint verification across {stats.demoPlateCount} pre-loaded demo
@@ -177,7 +177,7 @@ export const ValidationPitchView: React.FC<ValidationPitchViewProps> = ({
         <div className="mt-4">
           <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden border border-slate-200">
             <div
-              className="h-full bg-sky-600 transition-all duration-300"
+              className="h-full bg-teal-700 transition-all duration-300"
               style={{ width: `${Math.min(100, (stats.livePlateCount / 30) * 100)}%` }}
             />
           </div>
@@ -313,7 +313,7 @@ export const ValidationPitchView: React.FC<ValidationPitchViewProps> = ({
                 )},${toY(maxMm)} ${toX(maxMm)},${toY(maxMm - 2)} ${toX(minMm + 2)},${toY(
                   minMm
                 )} ${toX(minMm)},${toY(minMm)}`}
-                fill="rgba(2, 132, 199, 0.08)"
+                fill="rgba(15, 118, 110, 0.09)"
               />
 
               {/* Identity line y = x */}
@@ -322,7 +322,7 @@ export const ValidationPitchView: React.FC<ValidationPitchViewProps> = ({
                 y1={toY(minMm)}
                 x2={toX(maxMm)}
                 y2={toY(maxMm)}
-                stroke="#0284C7"
+                stroke="#0F766E"
                 strokeWidth="1.5"
                 strokeDasharray="5 4"
               />
@@ -364,7 +364,7 @@ export const ValidationPitchView: React.FC<ValidationPitchViewProps> = ({
                       ? "#D97706"
                       : pt.appCall === "R"
                         ? "#DC2626"
-                        : "#0284C7";
+                        : "#0F766E";
                 const isHovered = hoveredIdx === i;
                 return (
                   <circle

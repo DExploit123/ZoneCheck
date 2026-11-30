@@ -1,5 +1,16 @@
 import React, { useMemo, useRef, useState } from "react";
-import { ArrowRight, Camera, CheckCircle2, SlidersHorizontal, Upload, X } from "lucide-react";
+import {
+  ArrowRight,
+  BarChart3,
+  Camera,
+  CheckCircle2,
+  CheckSquare,
+  ClipboardList,
+  Disc,
+  SlidersHorizontal,
+  Upload,
+  X,
+} from "lucide-react";
 import {
   BreakpointRule,
   BreakpointStandardId,
@@ -19,7 +30,12 @@ import {
   resetSurveillanceRecords,
   saveSurveillanceRecords,
 } from "./data/surveillanceDataset";
-import { computeDiskZoiMm, fileToDataUrl, imageUrlToResizedBase64 } from "./utils/calibration";
+import {
+  computeDiskZoiMm,
+  fileToDataUrl,
+  imageUrlToResizedBase64,
+  inferPrintedDiskContentUg,
+} from "./utils/calibration";
 import { PlateCaliperCanvas } from "./components/PlateCaliperCanvas";
 import { DiskInspectorPanel } from "./components/DiskInspectorPanel";
 import { ValidationPitchView } from "./components/ValidationPitchView";
@@ -40,7 +56,7 @@ function guessAntibioticFromCode(
     return { antibiotic: "", diskContentUg: "" };
   }
 
-  // Extract leading alphabetic token (e.g. "FFC 30" -> "FFC", "AMC30" -> "AMC")
+  // Extract leading alphabetic token (e.g. "FFC 30" -> "FFC", "AMC30" -> "AMC", "E-15" -> "E")
   const tokens = code.replace(/[^A-Z0-9]+/g, " ").trim().split(/\s+/);
   const alphaToken = tokens[0]?.replace(/[0-9]+$/, "") ?? "";
   const orgRules = rules.filter((r) => r.standard === standard && r.organism === organism);
@@ -52,34 +68,148 @@ function guessAntibioticFromCode(
       tokens.includes(shortUpper) ||
       code === r.antibiotic.toUpperCase()
     ) {
-      return { antibiotic: r.antibiotic, diskContentUg: r.diskContentUg };
+      return {
+        antibiotic: r.antibiotic,
+        diskContentUg: inferPrintedDiskContentUg(printedCode, r.diskContentUg),
+      };
     }
   }
 
-  // Known alternative standard abbreviations (never default unknown veterinary/other codes)
+  // Manufacturer abbreviation aliases across Oxoid, BD BBL, HiMedia, Liofilchem, Bio-Rad, and Mast
+  // (never defaults unknown or veterinary/non-panel codes)
   const aliasMap: Record<string, string> = {
+    // Ampicillin (Oxoid AMP, BD AM, Bio-Rad AM, Liofilchem AMP)
     AM: "AMP",
     AM10: "AMP",
     AMP10: "AMP",
+    AP: "AMP",
+
+    // Amoxicillin-clavulanic acid (Oxoid/HiMedia AMC, Mast AUG, Bio-Rad AMC/AUG, XL)
+    AUG: "AMC",
+    AUG30: "AMC",
+    AMC30: "AMC",
+    AMC20: "AMC",
+    AX: "AMC",
+    XL: "AMC",
+
+    // Ceftriaxone (Oxoid/BD CRO, HiMedia CTR, Liofilchem CRO, Bio-Rad CRO)
+    CTR: "CRO",
+    CTR30: "CRO",
+    CRO30: "CRO",
+    TX: "CRO",
+
+    // Gentamicin (Oxoid/Liofilchem CN, BD GM, HiMedia GEN, Bio-Rad GM/CN, Mast GM)
     GEN: "CN",
+    GEN10: "CN",
     GM: "CN",
-    CLI: "DA",
-    TZP: "TPZ",
-    PTZ: "TPZ",
-    AN: "AK",
-    AMI: "AK",
-    ET: "ETP",
-    ERT: "ETP",
-    CPM: "FEP",
-    CXT: "FOX",
-    CPD10: "CPD",
+    GM10: "CN",
+    GN: "CN",
+    CN10: "CN",
+
+    // Ciprofloxacin (Oxoid/BD/HiMedia/Liofilchem/Bio-Rad CIP, Mast CP)
+    CIP5: "CIP",
+    CP: "CIP",
+    CP5: "CIP",
+
+    // Trimethoprim-sulfamethoxazole (Oxoid/BD/Bio-Rad SXT, Mast TS, HiMedia COT, Liofilchem SXT/COT)
     TS: "SXT",
     COT: "SXT",
+    COT25: "SXT",
+    SXT25: "SXT",
+    STX: "SXT",
+    SMZ: "SXT",
+
+    // Meropenem (Oxoid/BD/Bio-Rad/Liofilchem MEM, HiMedia MRP, Mast MER)
+    MRP: "MEM",
+    MRP10: "MEM",
+    MER: "MEM",
+    MEM10: "MEM",
+
+    // Ertapenem (Oxoid/BD/Liofilchem ETP, HiMedia ETP/ERT, Mast ERT)
+    ET: "ETP",
+    ERT: "ETP",
+    ERP: "ETP",
+    ETP10: "ETP",
+
+    // Piperacillin-tazobactam (Oxoid EUCAST TPZ, Oxoid/BD CLSI TZP, HiMedia PIT, Bio-Rad PTZ, Mast PT)
+    TZP: "TPZ",
+    TZP110: "TPZ",
+    PTZ: "TPZ",
+    PTZ110: "TPZ",
+    PIT: "TPZ",
+    TPZ36: "TPZ",
+    PT: "TPZ",
+
+    // Cefepime (Oxoid/BD/Bio-Rad/Liofilchem FEP, HiMedia CPM)
+    CPM: "FEP",
+    CPM30: "FEP",
+    FEP30: "FEP",
+    CFP: "FEP",
+
+    // Ceftazidime (Oxoid/BD/HiMedia/Liofilchem/Bio-Rad CAZ)
+    CAZ10: "CAZ",
+    CAZ30: "CAZ",
+
+    // Cefpodoxime (Oxoid/BD/HiMedia/Liofilchem CPD, Bio-Rad PX)
+    CPD10: "CPD",
+    PX: "CPD",
+
+    // Cefoxitin (Oxoid/BD/Liofilchem FOX, HiMedia CX, Mast CXT)
+    CXT: "FOX",
+    CX: "FOX",
+    CX30: "FOX",
+    FOX30: "FOX",
+
+    // Amikacin (Oxoid/HiMedia/Liofilchem AK, BD AN, Bio-Rad AN/AK, Mast AMI)
+    AN: "AK",
+    AN30: "AK",
+    AMI: "AK",
+    AMK: "AK",
+    AK30: "AK",
+
+    // Tobramycin (Oxoid/HiMedia/Liofilchem TOB, BD NN, Bio-Rad TM, Mast TB)
+    NN: "TOB",
+    NN10: "TOB",
+    TM: "TOB",
+    TM10: "TOB",
+    TB: "TOB",
+    TOB10: "TOB",
+
+    // Pefloxacin (Oxoid/HiMedia/Liofilchem/Bio-Rad PEF)
+    PEF5: "PEF",
+    PF: "PEF",
+
+    // Tetracycline (Oxoid/BD/HiMedia/Liofilchem/Bio-Rad TE / TET)
+    TE: "TET",
+    TE30: "TET",
+    TET30: "TET",
+    TC: "TET",
+
+    // Erythromycin (Oxoid/BD/HiMedia/Bio-Rad E / ERY)
+    E: "ERY",
+    E15: "ERY",
+    EM: "ERY",
+    ERY15: "ERY",
+
+    // Clindamycin (Oxoid/Liofilchem DA, BD CC, HiMedia CD, Bio-Rad CM/CLI)
+    CLI: "DA",
+    CLI2: "DA",
+    CC: "DA",
+    CC2: "DA",
+    CD: "DA",
+    CD2: "DA",
+    CM: "DA",
+    DA2: "DA",
   };
   const mappedShort = aliasMap[alphaToken] || aliasMap[tokens.join("")];
   if (mappedShort) {
     const matched = orgRules.find((r) => r.shortCode.toUpperCase() === mappedShort);
-    if (matched) return { antibiotic: matched.antibiotic, diskContentUg: matched.diskContentUg };
+    if (matched) {
+      return {
+        antibiotic: matched.antibiotic,
+        diskContentUg: inferPrintedDiskContentUg(printedCode, matched.diskContentUg),
+      };
+    }
   }
 
   // Never default unknown codes to Ampicillin or any other panel drug
@@ -520,19 +650,46 @@ export default function App() {
     return { S: effective, I: intermediate, R: resistant };
   }, [disks, scaleDiskNorm, metadata.knownDiskDiameterMm, metadata.organism, metadata.standard, breakpoints]);
 
-  const primaryTabs: ReadonlyArray<{ id: AppTab; label: string }> = [
-    { id: "reader", label: "Plate Reader" },
-    { id: "stewardship", label: "Stewardship & Utilization" },
-  ];
-
-  const labToolTabs: ReadonlyArray<{ id: AppTab; label: string }> = [
-    { id: "validation", label: "Validation" },
-    { id: "breakpoints", label: "Breakpoints" },
-    { id: "sheet", label: "Recording Sheet" },
+  const navItems: ReadonlyArray<{
+    id: AppTab;
+    label: string;
+    mobileLabel: string;
+    icon: React.ReactNode;
+  }> = [
+    {
+      id: "reader",
+      label: "Plate Reader",
+      mobileLabel: "Reader",
+      icon: <Disc className="w-4 h-4" />,
+    },
+    {
+      id: "stewardship",
+      label: "Stewardship",
+      mobileLabel: "Stewardship",
+      icon: <BarChart3 className="w-4 h-4" />,
+    },
+    {
+      id: "sheet",
+      label: "Lab Logs",
+      mobileLabel: "Lab Logs",
+      icon: <ClipboardList className="w-4 h-4" />,
+    },
+    {
+      id: "validation",
+      label: "Validation",
+      mobileLabel: "Validation",
+      icon: <CheckSquare className="w-4 h-4" />,
+    },
+    {
+      id: "breakpoints",
+      label: "Breakpoints",
+      mobileLabel: "Breakpoints",
+      icon: <SlidersHorizontal className="w-4 h-4" />,
+    },
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+    <div className="min-h-screen bg-[#F4F7F8] text-slate-900 flex flex-col">
       <input
         ref={fileInputRef}
         type="file"
@@ -542,182 +699,133 @@ export default function App() {
         className="hidden"
       />
 
-      {/* Top Navigation Bar */}
+      {/* Top Navigation Bar (Clean 3-Zone Contract) */}
       <header className="bg-white border-b border-slate-200 sticky top-0 z-30">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-8">
           <button
             type="button"
             onClick={() => setActiveTab("reader")}
-            className="text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer"
           >
-            ZoneCheck
+            <span className="w-7 h-7 rounded-lg bg-teal-700 text-white inline-flex items-center justify-center shrink-0">
+              <Disc className="w-4 h-4" />
+            </span>
+            <span>ZoneCheck</span>
           </button>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium min-w-0">
-            <div className="flex items-center gap-6">
-              {primaryTabs.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveTab(item.id)}
-                  className={`py-4 border-b-2 font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    activeTab === item.id
-                      ? "border-sky-700 text-sky-900"
-                      : "border-transparent text-slate-700 hover:text-slate-900"
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-
-            <span className="h-5 w-px bg-slate-200 shrink-0" aria-hidden="true" />
-
-            <div className="flex items-center gap-4">
-              <span className="text-[11px] font-medium text-slate-400 whitespace-nowrap shrink-0">
-                Lab Tools
-              </span>
-              {labToolTabs.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveTab(item.id)}
-                  className={`py-4 border-b-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    activeTab === item.id
-                      ? "border-sky-700 text-slate-900"
-                      : "border-transparent text-slate-500 hover:text-slate-800"
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
+          <nav
+            aria-label="Primary navigation"
+            className="hidden md:flex items-center gap-6 text-sm font-medium min-w-0"
+          >
+            {navItems.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                className={`py-4 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  activeTab === item.id
+                    ? "border-teal-700 text-teal-900 font-semibold"
+                    : "border-transparent text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
           </nav>
 
           <div className="shrink-0">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-sky-700 hover:bg-sky-800 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Camera className="w-3.5 h-3.5" />
-              <span>Capture Plate</span>
+              <span>+ Scan Plate</span>
             </button>
           </div>
-        </div>
-
-        {/* Mobile Tabs */}
-        <div className="md:hidden border-t border-slate-200 px-3 flex items-center gap-1 overflow-x-auto bg-slate-50">
-          {primaryTabs.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setActiveTab(item.id)}
-              className={`px-3 py-2.5 text-xs font-semibold border-b-2 whitespace-nowrap shrink-0 ${
-                activeTab === item.id
-                  ? "border-sky-700 text-sky-900"
-                  : "border-transparent text-slate-700"
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-          <span className="h-4 w-px bg-slate-300 mx-1 shrink-0" aria-hidden="true" />
-          {labToolTabs.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setActiveTab(item.id)}
-              className={`px-2.5 py-2.5 text-xs font-medium border-b-2 whitespace-nowrap shrink-0 ${
-                activeTab === item.id
-                  ? "border-sky-700 text-slate-900"
-                  : "border-transparent text-slate-500"
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
         </div>
       </header>
 
       {/* Plain-English Value Proposition Banner (First-Time Orientation) */}
-      {showOrientationBanner && (
+      {showOrientationBanner && activeTab === "reader" && (
         <section
           aria-label="ZoneCheck Quick Overview"
           className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 pt-4"
         >
-          <div className="bg-white border border-slate-200 rounded-lg px-4 py-3.5 sm:px-5 flex flex-col gap-3">
+          <div className="bg-white border border-slate-200 rounded-xl px-4 py-3.5 sm:px-5 flex flex-col gap-3">
             <div className="flex items-start justify-between gap-4">
               <div className="space-y-1 max-w-4xl">
-                <h1 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
-                  Instant Antibiotic Plate Reader &amp; Pharmacy Waste Tracker
+                <h1 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight text-balance">
+                  Kirby-Bauer Antibiotic Plate Reader &amp; Pharmacy Waste Tracker
                 </h1>
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  Snap or pick a lab culture plate below to see which antibiotics work in
-                  seconds—preventing ineffective prescriptions and reducing wasted clinic drug stock.
+                  Capture or pick a lab culture plate below to measure zone diameters in seconds,
+                  flag disk concentration mismatches, and quantify avoided drug waste.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowOrientationBanner(false)}
                 aria-label="Dismiss overview banner"
-                className="p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors shrink-0 cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors shrink-0 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mr-1">
-                How it works
+            <div className="pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
+              <span className="font-semibold text-slate-500">Workflow:</span>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab("reader")}
+                className="inline-flex items-center gap-1.5 text-slate-700 hover:text-teal-800 font-medium whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <span className="font-mono font-semibold text-teal-700">01.</span>
+                <span>Pick Sample or Upload Photo</span>
+              </button>
+
+              <span className="text-slate-300" aria-hidden="true">
+                →
               </span>
 
               <button
                 type="button"
                 onClick={() => setActiveTab("reader")}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-50 border border-slate-200 text-slate-700 hover:border-sky-300 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-slate-700 hover:text-teal-800 font-medium whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <span className="font-mono font-semibold text-sky-700">Step 1</span>
-                <span>Pick a Sample Plate or Upload Photo</span>
+                <span className="font-mono font-semibold text-teal-700">02.</span>
+                <span>Verify Rings &amp; S/I/R Calls</span>
               </button>
 
-              <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0 hidden sm:inline" />
-
-              <button
-                type="button"
-                onClick={() => setActiveTab("reader")}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-50 border border-slate-200 text-slate-700 hover:border-sky-300 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span className="font-mono font-semibold text-sky-700">Step 2</span>
-                <span>Review Safe vs. Resistant Drugs</span>
-              </button>
-
-              <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0 hidden sm:inline" />
+              <span className="text-slate-300" aria-hidden="true">
+                →
+              </span>
 
               <button
                 type="button"
                 onClick={() => setActiveTab("stewardship")}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-sky-50 border border-sky-200 text-sky-800 font-semibold hover:bg-sky-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-teal-800 hover:text-teal-950 font-semibold whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <span className="font-mono text-sky-700">Step 3</span>
-                <span>Check Pharmacy Savings &amp; Waste Impact</span>
-                <ArrowRight className="w-3.5 h-3.5 text-sky-700" />
+                <span className="font-mono text-teal-700">03.</span>
+                <span>Review Stewardship &amp; Savings</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
         </section>
       )}
 
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5">
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 pt-5 pb-20 md:pb-8">
         {activeTab === "reader" && (
           <div className="space-y-4">
             {/* Step 1: Guided Plate Selection & Test Context Bar */}
-            <div className="bg-white border border-slate-200 rounded-lg p-4 space-y-3.5">
+            <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3.5">
               <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-4">
                 {/* Sample Plates & Upload */}
                 <div className="space-y-2">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-sky-800">
-                    STEP 1: CHOOSE A SAMPLE PLATE OR UPLOAD YOUR OWN PHOTO
+                  <div className="text-xs font-semibold text-teal-800">
+                    Select a Sample Plate or Upload Photo
                   </div>
                   <div className="flex flex-wrap items-stretch gap-2.5">
                     {SAMPLE_PLATES.map((sample, idx) => (
@@ -725,9 +833,9 @@ export default function App() {
                         key={sample.id}
                         type="button"
                         onClick={() => loadSampleOrSavedPlate(sample)}
-                        className={`inline-flex items-center gap-2.5 pl-2 pr-3 py-2 rounded-md border text-xs transition-colors cursor-pointer ${
+                        className={`inline-flex items-center gap-2.5 pl-2 pr-3 py-2 rounded-lg border text-xs transition-colors cursor-pointer ${
                           activeSampleSlug === sample.id
-                            ? "bg-sky-50 border-sky-500 text-slate-900 font-semibold"
+                            ? "bg-teal-50/70 border-teal-600 text-slate-900 font-semibold"
                             : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300"
                         }`}
                       >
@@ -738,22 +846,17 @@ export default function App() {
                           className="w-8 h-8 rounded object-cover border border-slate-200 shrink-0"
                         />
                         <div className="text-left leading-tight">
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-semibold text-slate-900">
-                              Sample {idx + 1}:{" "}
-                              <span className="italic">{sample.metadata.organism}</span>{" "}
-                              <span className="font-mono text-slate-600">
-                                ({sample.metadata.plateId})
-                              </span>
-                            </span>
-                            <span className="px-1.5 py-0.5 text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200 rounded">
-                              Synthetic Demo
+                          <div className="font-semibold text-slate-900">
+                            Sample {idx + 1}:{" "}
+                            <span className="italic">{sample.metadata.organism}</span>{" "}
+                            <span className="font-mono text-slate-600">
+                              ({sample.metadata.plateId})
                             </span>
                           </div>
                           <div className="text-[11px] text-slate-500 font-normal mt-0.5">
                             {sample.metadata.organism === "S. aureus"
-                              ? `${sample.disks.length} demo disks · printed codes illustrative`
-                              : `${sample.disks.length} pre-mapped demo disks`}
+                              ? `${sample.disks.length} disks · synthetic demo (illustrative)`
+                              : `${sample.disks.length} disks · synthetic demo`}
                           </div>
                         </div>
                       </button>
@@ -762,14 +865,12 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex items-center gap-2.5 px-3.5 py-2 text-left bg-sky-50/70 hover:bg-sky-100/80 border-2 border-dashed border-sky-600 rounded-md transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-2.5 px-3.5 py-2 text-left bg-teal-50/60 hover:bg-teal-100/70 border border-dashed border-teal-600 rounded-lg transition-colors cursor-pointer"
                     >
-                      <Upload className="w-4 h-4 text-sky-700 shrink-0" />
+                      <Upload className="w-4 h-4 text-teal-700 shrink-0" />
                       <div className="leading-tight">
-                        <div className="text-xs font-semibold text-sky-900">Upload Photo</div>
-                        <div className="text-[11px] text-slate-600">
-                          Supports JPG/PNG petri dish photos
-                        </div>
+                        <div className="text-xs font-semibold text-teal-900">Upload Photo</div>
+                        <div className="text-[11px] text-slate-600">JPG or PNG petri dish</div>
                       </div>
                     </button>
                   </div>
@@ -777,11 +878,11 @@ export default function App() {
 
                 {/* Essential Clinical Context: Organism + Standard + Clinic Unit + Optional Details */}
                 <div className="space-y-2 xl:text-right">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <div className="text-xs font-semibold text-slate-600">
                     Test Context &amp; Lab Settings
                   </div>
                   <div className="flex flex-wrap xl:justify-end items-center gap-2">
-                    <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-md border border-slate-200">
+                    <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200">
                       {(["E. coli", "K. pneumoniae", "S. aureus"] as OrganismId[]).map((org) => (
                         <button
                           key={org}
@@ -789,9 +890,9 @@ export default function App() {
                           onClick={() =>
                             setMetadata((prev) => ({ ...prev, organism: org }))
                           }
-                          className={`px-2.5 py-1 text-xs font-medium italic rounded transition-colors whitespace-nowrap cursor-pointer ${
+                          className={`px-2.5 py-1 text-xs font-medium italic rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                             metadata.organism === org
-                              ? "bg-white text-slate-900 shadow-xs"
+                              ? "bg-white text-teal-900 shadow-xs font-semibold"
                               : "text-slate-600 hover:text-slate-900"
                           }`}
                         >
@@ -800,15 +901,15 @@ export default function App() {
                       ))}
                     </div>
 
-                    <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-md border border-slate-200">
+                    <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg border border-slate-200">
                       {(["CLSI_2025", "EUCAST_2025"] as BreakpointStandardId[]).map((std) => (
                         <button
                           key={std}
                           type="button"
                           onClick={() => handleChangeStandard(std)}
-                          className={`px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
+                          className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                             metadata.standard === std
-                              ? "bg-white text-slate-900 shadow-xs"
+                              ? "bg-white text-teal-900 shadow-xs font-semibold"
                               : "text-slate-600 hover:text-slate-900"
                           }`}
                         >
@@ -825,7 +926,7 @@ export default function App() {
                         setMetadata((prev) => ({ ...prev, clinicUnit: unit }));
                       }}
                       aria-label="Clinic unit for scan logging"
-                      className="px-2.5 py-1.5 text-xs font-medium bg-white border border-slate-200 rounded-md text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-600 cursor-pointer"
+                      className="px-2.5 py-1.5 text-xs font-medium bg-white border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-700 cursor-pointer"
                     >
                       <option value="Outpatient">Outpatient</option>
                       <option value="Maternity">Maternity</option>
@@ -835,9 +936,9 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setShowPlateDetails((v) => !v)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border transition-colors cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
                         showPlateDetails
-                          ? "bg-slate-900 text-white border-slate-900"
+                          ? "bg-teal-700 text-white border-teal-700"
                           : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
                       }`}
                     >
@@ -859,7 +960,7 @@ export default function App() {
                       onChange={(e) =>
                         setMetadata((prev) => ({ ...prev, plateId: e.target.value }))
                       }
-                      className="w-full px-2.5 py-1.5 font-mono border border-slate-300 rounded bg-white text-slate-900"
+                      className="w-full px-2.5 py-1.5 font-mono border border-slate-300 rounded-md bg-white text-slate-900"
                     />
                   </div>
                   <div>
@@ -870,7 +971,7 @@ export default function App() {
                       onChange={(e) =>
                         setMetadata((prev) => ({ ...prev, strainType: e.target.value }))
                       }
-                      className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white text-slate-900"
+                      className="w-full px-2.5 py-1.5 border border-slate-300 rounded-md bg-white text-slate-900"
                     />
                   </div>
                   <div>
@@ -881,7 +982,7 @@ export default function App() {
                       onChange={(e) =>
                         setMetadata((prev) => ({ ...prev, agarDetails: e.target.value }))
                       }
-                      className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white text-slate-900"
+                      className="w-full px-2.5 py-1.5 border border-slate-300 rounded-md bg-white text-slate-900"
                     />
                   </div>
                   <div>
@@ -895,7 +996,7 @@ export default function App() {
                           incubationDetails: e.target.value,
                         }))
                       }
-                      className="w-full px-2.5 py-1.5 border border-slate-300 rounded bg-white text-slate-900"
+                      className="w-full px-2.5 py-1.5 border border-slate-300 rounded-md bg-white text-slate-900"
                     />
                   </div>
                   <div>
@@ -912,20 +1013,20 @@ export default function App() {
                       step={0.5}
                       value={scaleDiskNorm}
                       onChange={(e) => setScaleDiskNorm(Number(e.target.value))}
-                      className="w-full accent-sky-700 mt-1"
+                      className="w-full accent-teal-700 mt-1"
                     />
                   </div>
                 </div>
               )}
 
               {analysisError && (
-                <div className="p-3 rounded-md bg-rose-50 border border-rose-200 text-xs text-rose-800">
+                <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-800">
                   <strong>Detection Notice:</strong> {analysisError}
                 </div>
               )}
 
               {saveToast && (
-                <div className="p-3 rounded-md bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex flex-wrap items-center justify-between gap-3">
+                <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
                     <span>{saveToast}</span>
@@ -933,7 +1034,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setActiveTab("stewardship")}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <span>Open Stewardship Dashboard</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -942,36 +1043,35 @@ export default function App() {
               )}
             </div>
 
-            {/* Plain-English Outcome Summary Strip */}
+            {/* Clean Clinical & Stock Takeaway Strip */}
             {disks.length > 0 && (
-              <div className="bg-white border border-slate-200 rounded-lg px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="text-xs font-semibold text-slate-700 mr-1">
-                    Quick Clinical &amp; Stock Takeaway
-                  </span>
+              <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
+                  <span className="font-semibold text-slate-700">Clinical &amp; Stock Takeaway:</span>
 
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 tabular-nums">
-                    <span aria-hidden="true">●</span>
-                    <span>{takeawayCounts.S} Effective (Safe to Dispense)</span>
+                  <span className="font-mono font-semibold text-emerald-700 tabular-nums">
+                    ● {takeawayCounts.S} Effective (Safe)
                   </span>
-
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 tabular-nums">
-                    <span aria-hidden="true">▲</span>
-                    <span>{takeawayCounts.I} Intermediate (Use Caution)</span>
+                  <span className="text-slate-300" aria-hidden="true">
+                    ·
                   </span>
-
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200 tabular-nums">
-                    <span aria-hidden="true">✕</span>
-                    <span>{takeawayCounts.R} Resistant (Avoid — Prevents Drug Waste)</span>
+                  <span className="font-mono font-semibold text-amber-700 tabular-nums">
+                    ▲ {takeawayCounts.I} Intermediate (Caution)
+                  </span>
+                  <span className="text-slate-300" aria-hidden="true">
+                    ·
+                  </span>
+                  <span className="font-mono font-semibold text-rose-700 tabular-nums">
+                    ✖ {takeawayCounts.R} Resistant (Avoid)
                   </span>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => setActiveTab("stewardship")}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-sky-800 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <span>View Impact in Stewardship &amp; Utilization</span>
+                  <span>View Stewardship Impact</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -1055,6 +1155,29 @@ export default function App() {
           />
         )}
       </main>
+
+      {/* Mobile Bottom Navigation Bar */}
+      <nav
+        aria-label="Mobile navigation"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 px-1 py-1.5 grid grid-cols-5"
+      >
+        {navItems.map((item) => {
+          const isActive = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setActiveTab(item.id)}
+              className={`flex flex-col items-center justify-center gap-0.5 py-1 rounded-md text-[11px] transition-colors whitespace-nowrap cursor-pointer ${
+                isActive ? "text-teal-700 font-semibold" : "text-slate-500 hover:text-slate-900"
+              }`}
+            >
+              {item.icon}
+              <span>{item.mobileLabel}</span>
+            </button>
+          );
+        })}
+      </nav>
     </div>
   );
 }

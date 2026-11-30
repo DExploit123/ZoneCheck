@@ -15,7 +15,7 @@ import {
   OrganismId,
 } from "../types/amr";
 import { formatSirLabel, interpretZoneDiameter } from "../data/breakpoints";
-import { computeDiskZoiMm, zoiMmToNorm } from "../utils/calibration";
+import { checkDiskPotencyMismatch, computeDiskZoiMm, zoiMmToNorm } from "../utils/calibration";
 
 interface DiskInspectorPanelProps {
   organism: OrganismId;
@@ -167,6 +167,12 @@ export const DiskInspectorPanel: React.FC<DiskInspectorPanelProps> = ({
               breakpoints
             );
 
+            const potencyMismatch = checkDiskPotencyMismatch(
+              activeDisk.printedCode,
+              activeDisk.diskContentUg,
+              rule?.diskContentUg
+            );
+
             return (
               <div className="space-y-4">
                 {/* Antibiotic Selector + Verdict Header */}
@@ -189,7 +195,7 @@ export const DiskInspectorPanel: React.FC<DiskInspectorPanelProps> = ({
                       });
                     }}
                     aria-label="Assign antibiotic agent"
-                    className="w-full px-3 py-2 text-sm font-medium bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-600"
+                    className="w-full px-3 py-2 text-sm font-medium bg-white border border-slate-300 rounded-md text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-700"
                   >
                     <option value="">Unmapped / Unknown Disk</option>
                     {organismRules.map((r) => (
@@ -198,6 +204,16 @@ export const DiskInspectorPanel: React.FC<DiskInspectorPanelProps> = ({
                       </option>
                     ))}
                   </select>
+
+                  {potencyMismatch && (
+                    <div className="px-2.5 py-2 rounded bg-amber-50 border border-amber-200 text-[11px] text-amber-900 leading-snug">
+                      <strong>Concentration mismatch:</strong> disk shows{" "}
+                      <span className="font-mono">{potencyMismatch.actualLabel}</span>, but{" "}
+                      {standard === "EUCAST_2025" ? "EUCAST" : "CLSI"} requires{" "}
+                      <span className="font-mono">{potencyMismatch.expectedLabel}</span>. Verify
+                      standard or disk potency before confirming.
+                    </div>
+                  )}
                 </div>
 
                 {/* Big Touch-Friendly ZOI Measurement Stepper */}
@@ -250,7 +266,7 @@ export const DiskInspectorPanel: React.FC<DiskInspectorPanelProps> = ({
                     className={`flex-1 h-11 inline-flex items-center justify-center gap-2 px-4 text-xs font-semibold rounded-md border transition-colors cursor-pointer ${
                       activeDisk.confirmed
                         ? "bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100"
-                        : "bg-sky-700 text-white border-sky-700 hover:bg-sky-800"
+                        : "bg-teal-700 text-white border-teal-700 hover:bg-teal-800"
                     }`}
                   >
                     <Check className="w-4 h-4" />
@@ -364,12 +380,17 @@ export const DiskInspectorPanel: React.FC<DiskInspectorPanelProps> = ({
         <div className="divide-y divide-slate-200">
           {disks.map((disk, idx) => {
             const zoiMm = computeDiskZoiMm(disk, scaleDiskNorm, knownDiskDiameterMm);
-            const { call } = interpretZoneDiameter(
+            const { call, rule: diskRule } = interpretZoneDiameter(
               zoiMm,
               disk.antibiotic,
               organism,
               standard,
               breakpoints
+            );
+            const rowPotencyMismatch = checkDiskPotencyMismatch(
+              disk.printedCode,
+              disk.diskContentUg,
+              diskRule?.diskContentUg
             );
             const isSelected = activeDisk?.id === disk.id;
 
@@ -379,13 +400,20 @@ export const DiskInspectorPanel: React.FC<DiskInspectorPanelProps> = ({
                 type="button"
                 onClick={() => onSelectDisk(disk.id)}
                 className={`w-full px-4 py-2.5 text-left flex items-center justify-between gap-3 transition-colors cursor-pointer ${
-                  isSelected ? "bg-sky-50/80" : "hover:bg-slate-50"
+                  isSelected ? "bg-teal-50/75" : "hover:bg-slate-50"
                 }`}
               >
                 <div className="min-w-0">
-                  <div className="text-xs font-semibold text-slate-900 truncate">
-                    <span className="font-mono text-slate-500 mr-1.5">D{idx + 1}</span>
-                    {disk.antibiotic || disk.printedCode || "Unmapped / Unknown Disk"}
+                  <div className="text-xs font-semibold text-slate-900 truncate flex items-center gap-1.5">
+                    <span className="font-mono text-slate-500">D{idx + 1}</span>
+                    <span className="truncate">
+                      {disk.antibiotic || disk.printedCode || "Unmapped / Unknown Disk"}
+                    </span>
+                    {rowPotencyMismatch && (
+                      <span className="px-1.5 py-0.5 text-[10px] font-mono font-medium rounded bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
+                        µg≠std
+                      </span>
+                    )}
                   </div>
                   <div className="text-[11px] text-slate-500 mt-0.5">
                     {disk.confirmed ? "Confirmed" : "Needs review"}

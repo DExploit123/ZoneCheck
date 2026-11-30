@@ -150,7 +150,7 @@ export const PlateCaliperCanvas: React.FC<PlateCaliperCanvasProps> = ({
       case "R":
         return { stroke: "#DC2626", fill: "rgba(220, 38, 38, 0.10)" };
       default:
-        return { stroke: "#0284C7", fill: "rgba(2, 132, 199, 0.08)" };
+        return { stroke: "#0F766E", fill: "rgba(15, 118, 110, 0.08)" };
     }
   };
 
@@ -176,7 +176,7 @@ export const PlateCaliperCanvas: React.FC<PlateCaliperCanvasProps> = ({
             onClick={() => setAddMode((v) => !v)}
             className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               addMode
-                ? "bg-sky-700 text-white border-sky-700"
+                ? "bg-teal-700 text-white border-teal-700"
                 : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
             }`}
           >
@@ -272,8 +272,8 @@ export const PlateCaliperCanvas: React.FC<PlateCaliperCanvasProps> = ({
           <button
             type="button"
             onClick={() => setShowProtocolTip((v) => !v)}
-            className={`inline-flex items-center gap-1 px-2 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-              showProtocolTip ? "text-sky-700 bg-sky-50" : "text-slate-600 hover:text-slate-900"
+            className={`inline-flex items-center gap-1 px-2 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+              showProtocolTip ? "text-teal-800 bg-teal-50" : "text-slate-600 hover:text-slate-900"
             }`}
           >
             <HelpCircle className="w-3.5 h-3.5" />
@@ -284,9 +284,9 @@ export const PlateCaliperCanvas: React.FC<PlateCaliperCanvasProps> = ({
 
       {/* Collapsible Photo Protocol Guide */}
       {showProtocolTip && (
-        <div className="px-4 py-3 bg-sky-50/50 border-b border-slate-200 text-xs text-slate-700 flex flex-wrap items-center gap-4">
+        <div className="px-4 py-3 bg-teal-50/50 border-b border-slate-200 text-xs text-slate-700 flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-1.5 font-semibold text-slate-900">
-            <Camera className="w-3.5 h-3.5 text-sky-700" />
+            <Camera className="w-3.5 h-3.5 text-teal-700" />
             <span>Best Photo Setup:</span>
           </div>
           <span>1. Hold phone flat 20–30 cm directly above plate</span>
@@ -402,7 +402,7 @@ export const PlateCaliperCanvas: React.FC<PlateCaliperCanvasProps> = ({
                       cy={disk.centerYNorm}
                       r={diskRadius}
                       fill="transparent"
-                      stroke="#38BDF8"
+                      stroke="#2DD4BF"
                       strokeWidth={isSelected ? 3 : 1.75}
                       strokeDasharray="3 3"
                       className="cursor-move"
@@ -418,7 +418,7 @@ export const PlateCaliperCanvas: React.FC<PlateCaliperCanvasProps> = ({
                       cx={disk.centerXNorm}
                       cy={disk.centerYNorm}
                       r={isSelected ? 12 : 9}
-                      fill={isSelected ? "#0284C7" : "rgba(15, 23, 42, 0.72)"}
+                      fill={isSelected ? "#0F766E" : "rgba(15, 23, 42, 0.72)"}
                       stroke="#FFFFFF"
                       strokeWidth="2.5"
                       className="cursor-move"
@@ -484,7 +484,7 @@ export const PlateCaliperCanvas: React.FC<PlateCaliperCanvasProps> = ({
                           width="16"
                           height="16"
                           rx="3"
-                          fill="#38BDF8"
+                          fill="#2DD4BF"
                           stroke="#0F172A"
                           strokeWidth="2"
                         />
@@ -533,7 +533,7 @@ export const PlateCaliperCanvas: React.FC<PlateCaliperCanvasProps> = ({
 
           {isAnalyzing && (
             <div className="absolute inset-0 bg-slate-950/75 backdrop-blur-[2px] rounded-md flex flex-col items-center justify-center text-white p-6 text-center">
-              <div className="w-10 h-10 border-2 border-sky-400 border-t-transparent rounded-full animate-spin mb-3" />
+              <div className="w-10 h-10 border-2 border-teal-400 border-t-transparent rounded-full animate-spin mb-3" />
               <p className="text-sm font-semibold">Detecting Disks & Clear Zones...</p>
               <p className="text-xs text-slate-300 mt-1 max-w-xs">
                 Calibrating millimeter scale from 6.0 mm paper disks.
