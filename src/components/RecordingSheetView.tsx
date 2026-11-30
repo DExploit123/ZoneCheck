@@ -138,15 +138,15 @@ export const RecordingSheetView: React.FC<RecordingSheetViewProps> = ({
             />
           </div>
 
-          <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-md border border-slate-200">
+          <div className="inline-flex max-w-full overflow-x-auto items-center p-0.5 bg-slate-100 rounded-md border border-slate-200">
             {(["ALL", "E. coli", "K. pneumoniae", "S. aureus"] as const).map((opt) => (
               <button
                 key={opt}
                 type="button"
                 onClick={() => setOrganismFilter(opt)}
-                className={`px-3 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap ${
+                className={`px-3 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   organismFilter === opt
-                    ? "bg-white text-slate-900 shadow-xs"
+                    ? "bg-white text-teal-900 shadow-xs font-semibold"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >

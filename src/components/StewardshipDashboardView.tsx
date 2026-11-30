@@ -875,35 +875,6 @@ export const StewardshipDashboardView: React.FC<StewardshipDashboardViewProps> =
                 </div>
               </div>
 
-              {/* SDG 12 Impact Alignment Strip */}
-              <section
-                aria-label="UN SDG 12 Impact Mapping"
-                className="bg-white border border-slate-200 rounded-xl p-5"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                  <h2 className="text-sm font-semibold text-slate-900">
-                    SDG 12 Impact Alignment (Responsible Consumption &amp; Production)
-                  </h2>
-                  <span className="text-xs text-slate-500">
-                    Modeled link between susceptibility testing and clinic pharmacy waste
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200">
-                  {STEWARDSHIP_ASSUMPTIONS.sdg12Targets.map((item, idx) => (
-                    <div
-                      key={item.target}
-                      className={`py-3 md:py-0 ${
-                        idx === 0 ? "md:pr-5" : idx === 1 ? "md:px-5" : "md:pl-5"
-                      } space-y-1`}
-                    >
-                      <div className="text-xs font-semibold text-teal-800">
-                        {item.target}: {item.title}
-                      </div>
-                      <p className="text-xs text-slate-600 leading-relaxed">{item.mapping}</p>
-                    </div>
-                  ))}
-                </div>
-              </section>
             </div>
           )}
 
